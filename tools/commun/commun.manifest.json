@@ -2,7 +2,7 @@
   "version": 1,
   "declaration": "socle v6 ; profil complet ; langages rust slint ; modules livrable",
   "blocs": [
-    { "nom": "socle", "sha256": "61c841c4c58bb3f1ce5d0d89359a67a3d297e7eb7e806a2c5fbdfebeae0b0a1b" },
+    { "nom": "socle", "sha256": "0d8e5ada9352e277f48eb429d881fb4b1886d0fb886b816b1542310f2abbae87" },
     { "nom": "profil-complet", "sha256": "672a370b15ca5126c049ea6ba0ca032e924b5c9ca3d3a133b45473f2181e0c94" },
     { "nom": "langage-rust", "sha256": "1b5e33ff535c79837222192d2c6e26d5f0c009aada6ad075271eb3ff9ceb3768" },
     { "nom": "langage-slint", "sha256": "47bc765781c049722900ea28ffcaf52e307adc42ef81eb5e396e240213c5aee3" },

@@ -79,7 +79,7 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 
 ### Sous-agents
 
-Pour tout agent qui en délègue un autre, parce qu'un sous-agent repart à froid et relit ce que l'appelant a déjà lu : brief compact (fichiers, décisions prises, contraintes) plutôt que des chemins à explorer ; fan-out limité, sans réexplorer une zone connue ; rapport borné (résultat, fichiers, contrôles, écarts), sans journal ni sortie recopiée ; une session par tranche, arrêtée au prochain point commitable. Mesures et seuil : `../_modele-projet/memory/agents/cout-sous-agents.md` et `une-session-par-tranche.md`.
+Pour tout agent qui en délègue un autre, parce qu'un sous-agent repart à froid et relit ce que l'appelant a déjà lu : brief compact (fichiers, décisions prises, contraintes) plutôt que des chemins à explorer ; fan-out limité, sans réexplorer une zone connue ; rapport borné (résultat, fichiers, contrôles, écarts), sans journal ni sortie recopiée ; une session par tranche, arrêtée au prochain point commitable. Avant de déléguer des lots, identifier leurs dépendances et leurs critères de validation, parce qu'un lot délégué sans eux ne peut être ni ordonné ni contrôlé ; fixer explicitement le modèle et l'effort de chaque sous-agent selon la difficulté du lot, parce que la valeur héritée surpaie un lot simple ou sous-dimensionne un lot difficile. Mesures et seuil : `../_modele-projet/memory/agents/cout-sous-agents.md` et `une-session-par-tranche.md`.
 
 ### Mémoire commune (coffre)
 
