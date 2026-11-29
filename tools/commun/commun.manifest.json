@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "declaration": "socle v6 ; profil complet ; langages rust slint ; modules livrable",
+  "declaration": "socle v7 ; profil complet ; langages rust slint ; modules livrable",
   "blocs": [
-    { "nom": "socle", "sha256": "0d8e5ada9352e277f48eb429d881fb4b1886d0fb886b816b1542310f2abbae87" },
-    { "nom": "profil-complet", "sha256": "672a370b15ca5126c049ea6ba0ca032e924b5c9ca3d3a133b45473f2181e0c94" },
-    { "nom": "langage-rust", "sha256": "1b5e33ff535c79837222192d2c6e26d5f0c009aada6ad075271eb3ff9ceb3768" },
-    { "nom": "langage-slint", "sha256": "47bc765781c049722900ea28ffcaf52e307adc42ef81eb5e396e240213c5aee3" },
-    { "nom": "livrable", "sha256": "6262b143d4b9139ccc36b9159e9ec38c9b8487ee83fc302fdfef224cc92cd98b" }
+    { "nom": "socle", "sha256": "d37fa611006a233474666f8f58feb194880662e6a994c4e58ab842f20b74d122" },
+    { "nom": "profil-complet", "sha256": "53ad40880bee24d70c5847389adce4a6cd02cc0d7ef219665a72180c4be52202" },
+    { "nom": "langage-rust", "sha256": "fc98e0c7f460b33b7b6e6b72b8b21aa4ac0d1797580384dc0025fad831c776ac" },
+    { "nom": "langage-slint", "sha256": "57ef38763b253d0cc476bb3055d92e1f1cdd6dea12c685c049b82472912a663e" },
+    { "nom": "livrable", "sha256": "32f649a7faacee83b37716edfb8eabfc8717af7265f53dd9adf9f59de983709f" }
   ],
   "fichiers": [
     { "chemin": ".agents/skills/capitaliser-lecon/SKILL.md", "sha256": "b56c5ab4dde3edc9587100d4a49ea7d82afacb8166d600bd881a6f4797f46a98" },
@@ -26,13 +26,13 @@
     { "chemin": ".claude/skills/nettoyer-repo/SKILL.md", "sha256": "e4f8d39b0a1d6c099742891fd6bc709e359e8eacb27ad3eff600208e92b92d89" },
     { "chemin": ".claude/skills/nouvelle-adr/SKILL.md", "sha256": "08ad808f12a970760d2ff2fac9b578aafb743917777d90cd0c524cb0114caad5" },
     { "chemin": ".claude/skills/signaler-bug/SKILL.md", "sha256": "3db814fcaefef4368e7aa70def328483ef6e4d7613eae7d2789f7c4038979785" },
-    { "chemin": ".codex/config.toml", "sha256": "726e05ada741b7187767619339fbe16deb756af4d760a9bf69707cd9b18684fd", "bloc": "#" },
+    { "chemin": ".codex/config.toml", "sha256": "377e97a252880ee24594ca7122ba95adc75d59cbf5bb394461d6949e504c1a69", "bloc": "#" },
     { "chemin": ".codex/rules/commun.rules", "sha256": "0a2b73ab6241fd4fda142d11ce7011481f951b47e1187dfc30af10b6195fa599" },
-    { "chemin": ".editorconfig", "sha256": "53e3ee191e9413f600987dd1e7c05e08227036422bf197e6c5757b87aa194089", "bloc": "#" },
-    { "chemin": ".gitattributes", "sha256": "e975376900c5c94fa70551ccaf42d1cbbdc93761f713e736415e90cfb7645e08", "bloc": "#" },
+    { "chemin": ".editorconfig", "sha256": "85648dc083ab942b65049699bd7ba58c81670d2ea81f71b934963875ed418fc0", "bloc": "#" },
+    { "chemin": ".gitattributes", "sha256": "3feb54e3d553390b22c05b0c3904b869aa3830622f1afc883e0bfb7f6d5071b8", "bloc": "#" },
     { "chemin": ".githooks/pre-commit", "sha256": "37fbbd822071e8ede18798f58d5676930749d5ad75e13acbaee82aad4ff00168" },
     { "chemin": ".githooks/pre-push", "sha256": "6af275448da3e38f009de4fc03d097e7c5e12d824e9eb9d2c2d5cf8a7ac5edb7" },
-    { "chemin": ".gitignore", "sha256": "ca4f80045219be9aceed836708ed82234985621605c94f33573f526868c05522", "bloc": "#" },
+    { "chemin": ".gitignore", "sha256": "881bf07b98050185001111c11152cbe19cb341bfe9372493aa48d3d0a89721f7", "bloc": "#" },
     { "chemin": "CLAUDE.md", "sha256": "82d93aa559ce3dbcc2b519736ed3dd36a73636cd3429529a9c6322643e61632a" },
     { "chemin": "clippy.toml", "sha256": "0f98f2329ddb42211f93f82e4718bcf802163b37c640bb562969286b7335c84b" },
     { "chemin": "rustfmt.toml", "sha256": "fb04a40afecdc66d13241c2b5538c2d24ddb7253ed23260d15aa47a9b283f92d" },

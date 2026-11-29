@@ -2,10 +2,10 @@
 
 Ce fichier fait foi pour tout le dépôt ; `CLAUDE.md` l'importe et n'ajoute rien.
 
-<!-- commun: socle v6 ; profil complet ; langages rust slint ; modules livrable -->
+<!-- commun: socle v7 ; profil complet ; langages rust slint ; modules livrable -->
 
-<!-- socle:debut v6 -->
-## Socle commun Plop (v6)
+<!-- socle:debut v7 -->
+## Socle commun Plop (v7)
 
 Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas le modifier dans un projet, parce que la synchronisation suivante l'écraserait. Une contradiction entre une règle du projet et le socle se tranche une fois, par l'utilisateur, jamais par l'agent : l'inscrire dans `docs/QUESTIONS.md`.
 
@@ -21,7 +21,7 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 
 ### Déclaration et profils
 
-- La ligne placée sous le titre d'`AGENTS.md`, par exemple `<!-- commun: socle v6 ; profil complet ; langages rust slint ; modules livrable actifs -->`, déclare les blocs communs ; `Sync-Commun.ps1` les recopie ou les contrôle, avec `CLAUDE.md`, les skills, la configuration commune et les outils communs (`tools/commun/`). Ne pas modifier un bloc balisé à la main, parce que la copie suivante l'écraserait.
+- La ligne placée sous le titre d'`AGENTS.md`, par exemple `<!-- commun: socle v7 ; profil complet ; langages rust slint ; modules livrable actifs -->`, déclare les blocs communs ; `Sync-Commun.ps1` les recopie ou les contrôle, avec `CLAUDE.md`, les skills, la configuration commune et les outils communs (`tools/commun/`). Ne pas modifier un bloc balisé à la main, parce que la copie suivante l'écraserait.
 - Le profil, `léger` ou `complet`, se déclare sur cette ligne ; son module fixe ce qui distingue les deux. Les registres sont présents dans les deux profils.
 - `## Projet` contient obligatoirement le champ `Version : <fichier>`, source unique de la version, parce que livrable, changelog et clôture la lisent au même endroit.
 
@@ -125,7 +125,7 @@ Pour tout agent qui en délègue un autre, parce qu'un sous-agent repart à froi
 - Répondre de façon concise, sans politesse ni préambule ; après une modification, rendre compte du résultat, des fichiers touchés et des contrôles passés, échoués et non exécutés, en signalant hypothèses et blocages, parce que l'utilisateur décide sur ce compte rendu.
 <!-- socle:fin -->
 
-<!-- profil-complet:debut v6 -->
+<!-- profil-complet:debut v7 -->
 ## Profil complet (commun)
 
 Pour un projet à plusieurs phases, couches ou domaines.
@@ -144,7 +144,7 @@ Pour un projet à plusieurs phases, couches ou domaines.
 - Découper en lots (gabarit étendu) une tâche qui touche plusieurs couches, de nombreux fichiers, une règle métier complexe, un schéma ou une migration, ou un parcours d'interface ; chaque lot est indépendant, réversible, compilable et vérifiable, et les arbitrages requis précèdent les lots. Pas de lot artificiel pour une petite tâche, parce qu'il coûte une session sans rien isoler.
 <!-- profil-complet:fin -->
 
-<!-- langage-rust:debut v6 -->
+<!-- langage-rust:debut v7 -->
 ## Rust (commun)
 
 - Épingler la toolchain par `rust-toolchain.toml`, parce que formateur et lints changent d'une version à l'autre.
@@ -155,7 +155,7 @@ Pour un projet à plusieurs phases, couches ou domaines.
 - Nommage Rust standard, vérifié par les lints du compilateur.
 <!-- langage-rust:fin -->
 
-<!-- langage-slint:debut v6 -->
+<!-- langage-slint:debut v7 -->
 ## Slint (commun)
 
 - Épingler la même version exacte (`=x.y.z`) pour `slint` et `slint-build`, parce qu'un écart casse la compilation des `.slint`.
@@ -165,7 +165,7 @@ Pour un projet à plusieurs phases, couches ou domaines.
 - Réserver le thread UI à la boucle Slint : le travail long s'exécute ailleurs et revient par `slint::invoke_from_event_loop`, parce qu'un appel bloquant fige la fenêtre.
 <!-- langage-slint:fin -->
 
-<!-- livrable:debut v6 -->
+<!-- livrable:debut v7 -->
 ## Livrable (commun)
 
 - Produire un livrable uniquement sur demande explicite de l'utilisateur, jamais à la clôture d'une tâche (skill `generer-livrable`). La demande atteste la stabilité : ne pas relancer les contrôles applicatifs, sauf mention contraire du projet.
