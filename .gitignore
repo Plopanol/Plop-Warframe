@@ -25,3 +25,6 @@ Thumbs.db
 
 # Development data (database and wiki module cache), kept out of Git but not deleted by cargo clean.
 /data/
+
+# Local OpenAPI export kept out of Git: it contains a personal contact address.
+/docs/archive/openapi.json
