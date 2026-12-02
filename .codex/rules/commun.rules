@@ -17,3 +17,9 @@ prefix_rule(pattern = ["node", "tools/commun/check_docs.mjs"], decision = "allow
 prefix_rule(pattern = ["node", "tool/commun/check_docs.mjs"], decision = "allow")
 prefix_rule(pattern = ["node", "tools/commun/check_roadmap.mjs"], decision = "allow")
 prefix_rule(pattern = ["node", "tool/commun/check_roadmap.mjs"], decision = "allow")
+
+prefix_rule(pattern = ["node", "tools/commun/tache.mjs", "status"], decision = "allow")
+prefix_rule(pattern = ["node", "tools/commun/tache.mjs", "next"], decision = "allow")
+prefix_rule(pattern = ["node", "tool/commun/tache.mjs", "status"], decision = "allow")
+prefix_rule(pattern = ["node", "tool/commun/tache.mjs", "next"], decision = "allow")
+prefix_rule(pattern = ["node", "../_memoire/outils/index.mjs", "--cherche"], decision = "allow")

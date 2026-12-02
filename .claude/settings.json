@@ -30,11 +30,33 @@
       "PowerShell(node tools/commun/check_docs.mjs)",
       "PowerShell(node tool/commun/check_docs.mjs)",
       "PowerShell(node tools/commun/check_roadmap.mjs)",
-      "PowerShell(node tool/commun/check_roadmap.mjs)"
+      "PowerShell(node tool/commun/check_roadmap.mjs)",
+      "Bash(node tools/commun/tache.mjs status)",
+      "Bash(node tools/commun/tache.mjs next)",
+      "Bash(node tool/commun/tache.mjs status)",
+      "Bash(node tool/commun/tache.mjs next)",
+      "Bash(node ../_memoire/outils/index.mjs --cherche:*)",
+      "PowerShell(node tools/commun/tache.mjs status)",
+      "PowerShell(node tools/commun/tache.mjs next)",
+      "PowerShell(node tool/commun/tache.mjs status)",
+      "PowerShell(node tool/commun/tache.mjs next)",
+      "PowerShell(node ../_memoire/outils/index.mjs --cherche:*)"
     ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && { node tools/commun/tache.mjs status 2>/dev/null || node tool/commun/tache.mjs status 2>/dev/null || true; }"
+          }
+        ]
+      }
     ]
   }
 }

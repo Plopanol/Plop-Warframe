@@ -49,7 +49,7 @@ export function readText(root, relative) {
   return { text: raw.replace(/^﻿/, '').replace(/\r\n/g, '\n'), crlf: raw.includes('\r\n'), bom: raw.startsWith('﻿') };
 }
 
-function writeText(root, relative, file, text) {
+export function writeText(root, relative, file, text) {
   const out = file.crlf ? text.replace(/\n/g, '\r\n') : text;
   fs.writeFileSync(path.join(root, relative), (file.bom ? '﻿' : '') + out);
 }
@@ -154,7 +154,7 @@ const rowPattern = prefix => new RegExp('^\\|\\s*\\[' + prefix + '-(\\d{3})\\]\\
 
 const splitCells = line => line.split(CELL_SPLIT);
 
-function parseRows(lines, masked, prefix) {
+export function parseRows(lines, masked, prefix) {
   const pattern = rowPattern(prefix);
   let section = null;
   const rows = [];

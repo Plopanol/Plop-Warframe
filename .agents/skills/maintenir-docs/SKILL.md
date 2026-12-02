@@ -11,7 +11,7 @@ Corriger chaque écart à son autorité, dans le même changement, parce que deu
 
 1. Examiner l'état Git et préserver les changements étrangers.
 2. Index des tâches en sections `Actives` (En cours, Bloquée, À valider), `À faire` (À cadrer, À faire), `Reportées`, `Terminées` (Terminée, Abandonnée) ; index des anomalies en `Actifs` et `Fermés` (Clos, Doublon, Rejeté) ; index des ADR en un tableau. Chaque fiche a une ligne, le statut affiché est celui de la fiche, le `Prochain identifiant libre` suit le plus grand identifiant attribué.
-3. `Prochaine tâche` (roadmap en profil complet, tête de `docs/tasks/INDEX.md` en profil léger) : un seul lien vers une tâche exécutable, ou uniquement « Aucune tâche planifiée. ». La roadmap porte l'ordre, jamais les statuts, et ne cite que des fiches existantes.
+3. `Prochaine tâche` : `node tools/commun/tache.mjs next --write` la recalcule (roadmap en profil complet, index en profil léger). La roadmap porte l'ordre, jamais les statuts, et ne cite que des fiches existantes.
 4. `docs/PROJECT-MEMORY.md` : routes vers des documents existants, aucun contenu recopié d'une autorité ; en cas de contradiction, corriger la carte, pas l'autorité.
 5. Registres : `docs/QUESTIONS.md`, `docs/DETTE.md`, `docs/BACKLOG.md` et `docs/bugs/WORKFLOW.md` présents ; `QUESTIONS.md` ne contient que des questions ouvertes ; aucun `JOURNAL.md`.
 6. Lancer `pwsh -File tools/commun/Test-Docs.ps1 -Path .`, outil commun recopié par Sync-Commun (blocs communs, liens relatifs, index et `Prochaine tâche` par `check_docs.mjs`, roadmap par `check_roadmap.mjs`), jusqu'à zéro erreur ; `node tools/commun/check_docs.mjs --fix` reclasse les index.
@@ -19,7 +19,7 @@ Corriger chaque écart à son autorité, dans le même changement, parce que deu
 
 ## Coffre commun
 
-Après l'ajout d'une leçon ou sur demande, contrôler `../_modele-projet/memory/` : liens relatifs résolus ; chaque fiche présente dans `INDEX.md` et dans les `projets/<projet>.md` qu'elle cite ; frontmatter complet (`type`, `themes`, `projets`, `statut`, `date`, `source`) ; aucun titre en double ; fiches au statut `faux` retirées de l'index. Commit `docs(memoire): …` dans `_modele-projet`.
+Après l'ajout d'une leçon ou sur demande, depuis `../_memoire/` : `node outils/index.mjs --check` (index et fiches projets générés à jour, frontmatter complet avec `resume`, avertissements de taille et de fraîcheur) puis `pwsh -File ../_modele-projet/outils/Test-Docs.ps1 -Path .` (liens, doublons de titre). Revoir les fiches signalées périmées ou partielles avec l'utilisateur ; une fiche fausse passe au statut `faux`. Commit `docs(memoire): …` dans `_memoire`, en nommant les fichiers.
 
 ## Relecture trimestrielle d'AGENTS.md
 

@@ -5,7 +5,7 @@ Contrôle les liens Markdown relatifs : fichier cible, ancre de titre, alias exp
 .DESCRIPTION
 -Path désigne un dossier. Si ce dossier contient AGENTS.md (mode projet), sont contrôlés AGENTS.md,
 CLAUDE.md, docs/ et .agents/skills/. Sinon (mode dossier), tous les .md du dossier, récursivement
-(coffre memory/ par exemple).
+(coffre ../_memoire par exemple).
 
 Ancres reconnues : slug des titres calculé comme GitHub (minuscules, ponctuation retirée hors tiret et
 souligné, espaces en tirets, suffixe -1, -2 pour les doublons) et alias explicites

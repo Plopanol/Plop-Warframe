@@ -1,4 +1,4 @@
-# commun:debut v7
+# commun:debut v8
 # Writes stay inside the repository, which is what the pre-commit hook and tools/commun/ need;
 # commands outside .codex/rules/commun.rules still ask for approval.
 approval_policy = "on-request"

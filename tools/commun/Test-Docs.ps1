@@ -14,9 +14,9 @@ Mode projet (AGENTS.md présent) :
   3. cohérence fiches et index, par check_docs.mjs placé à côté (non exécuté s'il est absent ou sans node) ;
   4. cohérence roadmap et fiches, par check_roadmap.mjs placé à côté (non exécuté en profil léger, absent ou
      sans node) ; séparé du 3 pour que l'écart de roadmap ne se mêle pas à celui des index.
-Mode coffre (INDEX.md sans AGENTS.md, par exemple _modele-projet/memory) :
+Mode coffre (INDEX.md sans AGENTS.md, par exemple ../_memoire) :
   liens de toutes les fiches, fiches absentes d'INDEX.md, frontmatter obligatoire (type, themes, projets,
-  statut, date, source), doublons de titre.
+  statut, date, source, resume), doublons de titre.
 
 Chaque contrôle est affiché réussi, échoué ou non exécuté. Code de sortie : 0 aucun échec, 1 au moins un
 échec, 2 erreur.
@@ -194,7 +194,7 @@ function Test-Coffre([string]$root) {
     if ($missing.Count -eq 0) { Add-Result 'fiches présentes dans INDEX.md' 'réussi' @() } else { Add-Result 'fiches présentes dans INDEX.md' 'échoué' $missing }
 
     # Frontmatter des fiches de leçon ; les pages de projet (projets/) et les gabarits (_*) en sont exemptés.
-    $required = 'type', 'themes', 'projets', 'statut', 'date', 'source'
+    $required = 'type', 'themes', 'projets', 'statut', 'date', 'source', 'resume'
     $types = 'piege', 'recette', 'regle', 'reference'
     $statuts = 'verifie', 'partiel', 'faux'
     $bad = [Collections.Generic.List[string]]::new()

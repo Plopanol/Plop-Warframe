@@ -2,36 +2,27 @@
 
 Ce fichier fait foi pour tout le dépôt ; `CLAUDE.md` l'importe et n'ajoute rien.
 
-<!-- commun: socle v7 ; profil complet ; langages rust slint ; modules livrable -->
+<!-- commun: socle v8 ; profil complet ; langages rust slint ; modules livrable stockage -->
 
-<!-- socle:debut v7 -->
-## Socle commun Plop (v7)
+<!-- socle:debut v8 -->
+## Socle commun Plop (v8)
 
 Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas le modifier dans un projet, parce que la synchronisation suivante l'écraserait. Une contradiction entre une règle du projet et le socle se tranche une fois, par l'utilisateur, jamais par l'agent : l'inscrire dans `docs/QUESTIONS.md`.
 
-### Organisation en trois étages
+### Organisation
 
-- Ranger chaque contenu à son étage : `AGENTS.md` pour les invariants et les renvois, les skills (`.agents/skills/`) pour les procédures (démarrer, clôturer, signaler un bug, décider, livrer, capitaliser, maintenir les docs), `docs/` pour la connaissance, parce qu'une procédure placée dans `AGENTS.md` est relue à chaque session sans servir.
-- Tenir `AGENTS.md` sous 100 lignes hors blocs communs et y renvoyer aux ADR plutôt que recopier leur contenu, parce qu'une règle recopiée diverge de sa source.
-- Écrire une règle sous la forme « faire X, parce que Y », sans historique ni mesure ; dates, incidents et chiffres vont, datés, dans l'ADR ou dans le coffre, parce qu'ils vieillissent et alourdissent la lecture.
-- Ne pas écrire en prose une règle qu'un outil vérifie (formateur, linter, hook, script) : citer l'outil ou sa configuration, parce que l'outil fait foi.
-- Réserver l'emphase aux deux ou trois vrais interdits du projet, parce qu'une emphase généralisée n'en signale plus aucun.
-- Avant d'ajouter une règle, chercher laquelle retirer ; chaque `AGENTS.md` est relu tous les trimestres (skill `maintenir-docs`), parce que les règles s'accumulent sans se périmer seules.
+- Ranger chaque contenu à son étage : `AGENTS.md` pour les invariants et les renvois, les skills (`.agents/skills/`) pour les procédures, `docs/` pour la connaissance, parce qu'une procédure placée dans `AGENTS.md` est relue à chaque session sans servir.
+- Tenir `AGENTS.md` sous 100 lignes hors blocs communs. Écrire une règle « faire X, parce que Y », sans historique ni mesure (datés, ils vont dans l'ADR ou le coffre) ; renvoyer à l'ADR plutôt que la recopier ; ne pas écrire en prose ce qu'un outil vérifie ; réserver l'emphase aux vrais interdits ; avant d'ajouter une règle, chercher laquelle retirer (relecture trimestrielle, skill `maintenir-docs`), parce que les règles s'accumulent sans se périmer seules.
 - Une section dont le titre finit par « (Codex uniquement) » ou « (Claude uniquement) » ne s'applique qu'à cet outil, parce que le même `AGENTS.md` sert aux deux.
-
-### Déclaration et profils
-
-- La ligne placée sous le titre d'`AGENTS.md`, par exemple `<!-- commun: socle v7 ; profil complet ; langages rust slint ; modules livrable actifs -->`, déclare les blocs communs ; `Sync-Commun.ps1` les recopie ou les contrôle, avec `CLAUDE.md`, les skills, la configuration commune et les outils communs (`tools/commun/`). Ne pas modifier un bloc balisé à la main, parce que la copie suivante l'écraserait.
-- Le profil, `léger` ou `complet`, se déclare sur cette ligne ; son module fixe ce qui distingue les deux. Les registres sont présents dans les deux profils.
-- `## Projet` contient obligatoirement le champ `Version : <fichier>`, source unique de la version, parce que livrable, changelog et clôture la lisent au même endroit.
+- La ligne sous le titre d'`AGENTS.md`, par exemple `<!-- commun: socle v8 ; profil complet ; langages rust slint ; modules livrable stockage -->`, déclare les blocs communs ; `Sync-Commun.ps1` les recopie avec `CLAUDE.md`, les skills, la configuration et les outils communs (`tools/commun/`). Ne modifier à la main ni un bloc balisé ni un fichier recopié, parce que la copie suivante l'écraserait. Le profil, `léger` ou `complet`, s'y déclare ; son module fixe ce qui distingue les deux.
+- `## Projet` contient `Version : <fichier>`, source unique de la version, et `Agent principal : Claude` ou `Codex`, parce qu'un projet suivi par un seul agent garde une mémoire et des habitudes cohérentes ; l'autre agent n'intervient qu'en relecture ou en secours, jamais en écriture sur la même tâche.
 
 ### Lecture et autorités
 
-- Partir de `docs/PROJECT-MEMORY.md`, carte non normative qui porte les routes de lecture, puis lire seulement les index et fiches liés au travail, parce que charger toute la documentation coûte sans éclairer. Aucune liste « à lire avant de coder » ailleurs.
-- Chaque information a une seule autorité : la modifier là, avec ce qui l'affiche (index, mémoire), dans le même changement que le code, et y renvoyer ailleurs, parce que deux copies divergent. Si la mémoire contredit une autorité, l'autorité prévaut.
-- Une ADR acceptée fait foi. Le cadrage initial est historique ; ses solutions ne sont pas des décisions.
-- `docs/archive/` et les documents déclarés historiques ne se lisent que sur renvoi explicite.
-- Les lignes ci-dessous valent dans tout projet ; la section `## Autorités propres` d'`AGENTS.md` n'ajoute que les siennes.
+- Partir de `docs/PROJECT-MEMORY.md`, carte non normative qui porte les routes de lecture, puis lire seulement les index et fiches liés au travail, parce que charger toute la documentation coûte sans éclairer.
+- Chaque information a une seule autorité : la modifier là, avec ce qui l'affiche, dans le même changement que le code, et y renvoyer ailleurs, parce que deux copies divergent. Si la mémoire contredit une autorité, l'autorité prévaut.
+- Une ADR acceptée fait foi. Le cadrage initial est historique ; ses solutions ne sont pas des décisions. `docs/archive/` ne se lit que sur renvoi explicite.
+- La section `## Autorités propres` d'`AGENTS.md` n'ajoute que ses lignes à celles-ci :
 
 | Sujet | Autorité |
 |---|---|
@@ -43,89 +34,74 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 | Écarts assumés | `docs/DETTE.md` |
 | Idées hors périmètre | `docs/BACKLOG.md` |
 | Version | fichier du champ `Version :` de `## Projet` |
-| Leçons transverses | `../_modele-projet/memory/INDEX.md` |
+| Leçons transverses | `../_memoire/INDEX.md` |
 | Documents historiques | `docs/archive/INDEX.md`, sur renvoi uniquement |
 
 ### Décisions, questions et dette
 
 - Ne jamais transformer une hypothèse en décision : ouvrir une question dans `docs/QUESTIONS.md`, attendre l'arbitrage de l'utilisateur pour l'implémentation qui en dépend et poursuivre les travaux indépendants, parce qu'une décision implicite se découvre trop tard.
-- Ne pas rediscuter une ADR acceptée sans information nouvelle ou blocage démontré, parce que son arbitrage a déjà eu lieu.
-- Réserver une nouvelle ADR aux choix durables et structurants, avec un titre de 8 mots au plus, parce qu'un registre de micro-décisions ne se lit plus.
-- Inscrire un défaut conservé volontairement dans `docs/DETTE.md` et une idée hors périmètre dans `docs/BACKLOG.md`, sans l'implémenter d'office.
+- Ne pas rediscuter une ADR acceptée sans information nouvelle ou blocage démontré. Réserver une nouvelle ADR aux choix durables et structurants, titre de 8 mots au plus, parce qu'un registre de micro-décisions ne se lit plus.
+- Inscrire un défaut conservé volontairement dans `docs/DETTE.md` et une idée hors périmètre dans `docs/BACKLOG.md`, sans l'implémenter d'office ; une étape refaite à la main au moins deux fois y entre comme idée d'outil (`outil :`), parce qu'un script la fera mieux et moins cher.
 - Garder `docs/QUESTIONS.md`, `docs/DETTE.md`, `docs/BACKLOG.md` et `docs/bugs/WORKFLOW.md` présents, même vides, parce que l'agent doit toujours savoir où écrire.
 
 ### Tâches et anomalies
 
-- Un travail : fiche `docs/tasks/TASK-XXX-description.md` ; une anomalie : `docs/bugs/BUG-XXX-description.md` ; une décision : `docs/adr/ADR-XXX-description.md` ; chacune avec une ligne dans l'`INDEX.md` de son dossier. Identifiants à trois chiffres, séquentiels, jamais réutilisés ni renumérotés ; description courte en minuscules et tirets.
-- Ne pas renommer ni déplacer une fiche, hors renommage unique des fiches héritées par script, parce que liens et historique Git en dépendent. Les dossiers `archives/` existants restent en place.
-- La fiche fait foi pour le statut ; l'index l'affiche.
-- Statuts autorisés :
+- Un travail : `docs/tasks/TASK-XXX-description.md` ; une anomalie : `docs/bugs/BUG-XXX-description.md` ; une décision : `docs/adr/ADR-XXX-description.md` ; chacune avec sa ligne dans l'`INDEX.md` de son dossier. Identifiants à trois chiffres, séquentiels, jamais réutilisés ; ne renommer ni déplacer aucune fiche, parce que liens et historique Git en dépendent.
+- La fiche fait foi pour le statut ; l'index l'affiche. Statuts autorisés :
   - TASK : À cadrer, À faire, En cours, Bloquée, À valider, Terminée, Reportée, Abandonnée.
   - BUG : Signalé, Confirmé, En cours, Bloqué, Corrigé à vérifier, Clos, Doublon, Rejeté.
   - ADR : Proposée, Acceptée, Remplacée par ADR-XXX, Rejetée, Obsolète.
 - `À valider` signifie implémenté, en attente de la validation décrite dans la fiche. `Terminée` et `Clos` exigent tous les critères satisfaits et une preuve datée dans la fiche ; `Corrigé à vérifier` n'est jamais `Clos`. Un défaut conservé passe à `Clos` avec un lien vers son entrée de `docs/DETTE.md`.
 - Priorité d'une TASK : Haute, Normale, Basse. Gravité d'un BUG : Bloquante, Majeure, Normale, Mineure.
-- Clore une tâche en mettant à jour la fiche, son index et la `Prochaine tâche` (skill `cloturer-tache`) ; aucun `JOURNAL.md`, parce que la fiche et Git portent déjà l'historique.
-- Sur Windows, la clôture d'une tâche qui a utilisé Gradle inclut l'arrêt des daemons de build selon le skill `cloturer-tache`.
+- Créer, démarrer, orchestrer et clôturer une tâche par les skills `creer-tache`, `demarrer-tache`, `orchestrer-tache` et `cloturer-tache`, qui confient identifiant, index, statuts, `Prochaine tâche`, version et `CHANGELOG.md` à `tools/commun/tache.mjs`, parce qu'une mise à jour à la main oublie un document dérivé. Aucun `JOURNAL.md` : la fiche et Git portent l'historique.
 
 ### Session de travail
 
-- Examiner l'état Git au démarrage et préserver les changements qui ne viennent pas de l'agent, parce qu'ils appartiennent à l'utilisateur.
-- Se limiter à la tâche autorisée et à une tranche vérifiable, sans étendre le périmètre, parce qu'un changement borné se contrôle et se défait.
-- Faire valider une approche non triviale par le mode plan de l'outil, parce qu'un plan validé évite de défaire du travail.
+- Ouvrir la session par `node tools/commun/tache.mjs status` et préserver les changements qui ne viennent pas de l'agent, parce qu'ils appartiennent à l'utilisateur.
+- Se limiter à la tâche autorisée et à une tranche vérifiable, sans étendre le périmètre ; faire valider une approche non triviale par le mode plan, parce qu'un plan validé évite de défaire du travail.
 - Ne toucher `docs/PROJECT-MEMORY.md` que si une route de lecture change, parce que c'est une carte, pas un journal.
 - Séparer contrôles réussis, échoués et non exécutés ; ne jamais déclarer terminé ce qui reste à valider.
-- Valider manuellement ce qui touche un écran ou un comportement visible : construire, puis demander explicitement le test à l'utilisateur en listant écrans, actions et résultats attendus, parce que les tests d'UI automatisés sont fragiles. Pas de test d'UI automatisé par défaut.
-
-### Sous-agents
-
-Pour tout agent qui en délègue un autre, parce qu'un sous-agent repart à froid et relit ce que l'appelant a déjà lu : brief compact (fichiers, décisions prises, contraintes) plutôt que des chemins à explorer ; fan-out limité, sans réexplorer une zone connue ; rapport borné (résultat, fichiers, contrôles, écarts), sans journal ni sortie recopiée ; une session par tranche, arrêtée au prochain point commitable. Avant de déléguer des lots, identifier leurs dépendances et leurs critères de validation, parce qu'un lot délégué sans eux ne peut être ni ordonné ni contrôlé ; fixer explicitement le modèle et l'effort de chaque sous-agent selon la difficulté du lot, parce que la valeur héritée surpaie un lot simple ou sous-dimensionne un lot difficile. Mesures et seuil : `../_modele-projet/memory/agents/cout-sous-agents.md` et `une-session-par-tranche.md`.
+- Valider manuellement ce qui touche un écran ou un comportement visible : construire, puis demander le test à l'utilisateur en listant écrans, actions et résultats attendus, parce que les tests d'UI automatisés sont fragiles.
+- Déléguer à des sous-agents uniquement selon le skill `orchestrer-tache` (brief, modèle et effort, parallélisme, rapport), parce qu'un sous-agent repart à froid et ne sait que ce que son brief lui donne.
 
 ### Mémoire commune (coffre)
 
-- Avant un travail de toolchain, de build, de langage, de livrable ou d'outillage agent, lire `../_modele-projet/memory/INDEX.md`, puis seulement les fiches des thèmes concernés, parce que leurs pièges y sont déjà résolus. Le coffre se consulte par ce chemin relatif, depuis la racine du projet ; c'est la seule exception au principe « recopié, jamais importé ».
-- Quand un blocage empêche de poursuivre ou de valider le travail, le consigner dans `../_modele-projet/memory/` et mettre à jour `../_modele-projet/memory/INDEX.md` avec le skill `capitaliser-lecon`, même si la résolution reste ouverte, parce que les agents suivants doivent pouvoir reprendre le diagnostic.
-- Une leçon utile à un autre projet devient une fiche du coffre (skill `capitaliser-lecon`, commit `docs(memoire): …` dans `_modele-projet`) ; une leçon propre au projet reste dans le projet (ADR, DETTE, BUG, PROJECT-MEMORY).
-- Le coffre fait foi ; la mémoire automatique de Claude ne garde que des pointeurs, parce qu'elle échappe aux autres outils et aux autres projets. Une fiche fausse passe au statut `faux`, puis sort de l'index.
+- Le coffre est le dépôt frère `../_memoire/`, consulté par ce chemin relatif depuis la racine du projet ; c'est la seule exception au principe « recopié, jamais importé ».
+- Avant un travail de toolchain, de build, de langage, de livrable ou d'outillage agent, chercher les fiches utiles (`node ../_memoire/outils/index.mjs --cherche <mots>`, sinon `../_memoire/INDEX.md`) et ne lire qu'elles, parce que leurs pièges y sont déjà résolus.
+- Consigner dans le coffre, par le skill `capitaliser-lecon`, un blocage qui empêche de poursuivre ou de valider, même non résolu, et toute leçon utile à un autre projet ; une leçon propre au projet reste dans le projet (ADR, DETTE, BUG, PROJECT-MEMORY).
+- Le coffre fait foi ; la mémoire automatique de Claude ne garde que des pointeurs, parce qu'elle échappe aux autres outils et aux autres projets.
 
 ### Git et version
 
-- Travailler sur une branche `task/XXX-description` ou `bug/XXX-description`, fusionnée dans la branche principale après les contrôles, parce que la branche principale doit rester saine ; une branche non fusionnée trouvée au démarrage se traite par le skill `demarrer-tache`.
-- Chaque tâche ou correction a son propre commit (un par lot pour une tâche découpée), sans autre tâche ni changement non lié, parce qu'un commit petit et ciblé se relit et se défait seul.
-- Conventional Commits : `type(portée): sujet` en français, à l'impératif, sans point final ; types usuels `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `build`, `chore`. Le corps référence la TASK ou le BUG.
+- Travailler sur une branche `task/XXX-description` ou `bug/XXX-description`, fusionnée localement dans la branche principale après les contrôles, parce que la branche principale doit rester saine.
+- Un commit par tâche ou correction (un par lot pour une tâche découpée), sans changement non lié, parce qu'un commit ciblé se relit et se défait seul.
+- Conventional Commits : `type(portée): sujet` en français, à l'impératif, sans point final ; le corps référence la TASK ou le BUG.
 - Ni push ni réécriture d'historique publié sans demande explicite.
-- Versionner en SemVer ; incrémenter le correctif à la clôture de toute tâche ou correction de bug qui touche le code et mettre à jour `CHANGELOG.md` dans le même commit, parce que chaque état doit rester identifiable.
+- SemVer : la clôture de toute tâche ou correction qui touche le code incrémente le correctif et complète `CHANGELOG.md` dans le même commit, parce que chaque état doit rester identifiable.
 
 ### Code
 
 - Identifiants et commentaires de code en anglais ; documentation, interface et commits en français.
-- Commenter le pourquoi, jamais le quoi ; une doc-comment courte est admise sur une API publique, parce que le code dit déjà ce qu'il fait.
+- Commenter le pourquoi, jamais le quoi ; une doc-comment courte est admise sur une API publique.
 - Textes visibles en français, issus d'un catalogue ou des données, jamais concaténés, parce qu'une phrase assemblée casse la grammaire.
-- Formatage et lint officiels du langage, zéro avertissement, appliqués par le hook pre-commit commun ; les commandes sont dans le module de langage.
+- Formatage et lint officiels du langage, zéro avertissement, appliqués par le hook pre-commit commun.
 - Ne pas arrêter le programme sur une erreur récupérable ; erreurs typées avec contexte, jamais avalées, journalisées par un logger, parce qu'une erreur muette se diagnostique trop tard.
-- Injecter temps, hasard, identifiants et I/O dans le code métier, parce que les tests doivent être déterministes.
-- Garder le cœur métier indépendant de l'UI et des API externes, parce qu'il se teste seul et survit à un changement d'interface.
+- Injecter temps, hasard, identifiants et I/O dans le code métier et le garder indépendant de l'UI et des API externes, parce qu'il doit se tester seul et de façon déterministe.
 - Tout correctif reçoit un test de non-régression, parce qu'un défaut corrigé sans test revient.
-- Justifier toute nouvelle dépendance (besoin, licence, maintenance) dans le commit ou l'ADR ; versionner le fichier de verrou ; épingler la version exacte des frameworks UI ; n'ajouter aucune dépendance pour une étape future, parce que chaque dépendance est une dette.
-
-### Stockage de l’application
-
-- Ancrer tous les chemins d’écriture fixés par l’application, y compris ses valeurs par défaut et celles de ses bibliothèques, dans son dossier d’installation ou ses sous-dossiers, parce qu’un livrable doit pouvoir être déplacé, sauvegardé ou supprimé avec son état. Cette règle couvre la configuration, les journaux, les données, les caches, les sauvegardes et les fichiers temporaires. Les chemins fixés ou utilisés par défaut ne doivent pointer ni vers `%APPDATA%`, `%LOCALAPPDATA%`, `%USER%` ou `%USERPROFILE%`, ni ailleurs hors du dossier de l’application. Un emplacement externe est autorisé si l’utilisateur le choisit explicitement dans la configuration, l’interface ou les arguments de lancement. Les raccourcis `.lnk` créés dans le dossier Démarrage de Windows à la demande de l’utilisateur sont autorisés, parce qu’ils utilisent le mécanisme de lancement à l’ouverture de session prévu par Windows.
+- Justifier toute nouvelle dépendance (besoin, licence, maintenance) dans le commit ou l'ADR ; versionner le verrou ; épingler la version exacte des frameworks UI ; aucune dépendance pour une étape future, parce que chaque dépendance est une dette.
 
 ### Environnement et contrôles
 
-- Tous les projets sont sous Windows : scripts en PowerShell 7 (`pwsh`), outils documentaires communs en Node (`.mjs`), qui est un prérequis.
-- Ranger les outils du projet dans `tools/`, sauf exception déclarée dans `## Règles propres au projet`. Les outils communs y sont recopiés dans `tools/commun/` et appelés par ce chemin relatif, jamais par chemin absolu, parce que le hook pre-commit et le bac à sable de Codex, limité au dépôt, doivent pouvoir les lancer.
-- Déclarer deux commandes dans `## Commandes et contrôles` d'`AGENTS.md`, leur seule autorité : la vérification rapide (moins de 2 minutes, avant chaque commit) et le contrôle complet (une fois par tâche, avant fusion), parce que l'agent doit savoir quoi lancer sans chercher.
-- La section `## Commandes et contrôles` de `docs/06-CONVENTIONS.md` ne contient que les autres commandes (lancement, construction, outils), sans répéter ces deux-là, parce qu'une commande n'a qu'une autorité ; en profil léger, tout est dans `AGENTS.md`.
-- Un commit qui ne touche que la documentation est dispensé de la vérification rapide du code ; le hook pre-commit commun contrôle tout de même la documentation.
+- Tous les projets sont sous Windows : scripts en PowerShell 7 (`pwsh`), outils documentaires communs en Node (`.mjs`), prérequis.
+- Ranger les outils du projet dans `tools/` ; les outils communs sont dans `tools/commun/`, appelés par ce chemin relatif, jamais par chemin absolu, parce que le hook pre-commit et le bac à sable de Codex doivent pouvoir les lancer.
+- `## Commandes et contrôles` d'`AGENTS.md` est la seule autorité de la vérification rapide (moins de 2 minutes, avant chaque commit) et du contrôle complet (une fois par tâche, avant fusion) ; `docs/06-CONVENTIONS.md` ne garde que les autres commandes. Un commit purement documentaire est dispensé de la vérification rapide ; le hook contrôle tout de même la documentation.
 
 ### Communication
 
 - Répondre de façon concise, sans politesse ni préambule ; après une modification, rendre compte du résultat, des fichiers touchés et des contrôles passés, échoués et non exécutés, en signalant hypothèses et blocages, parce que l'utilisateur décide sur ce compte rendu.
 <!-- socle:fin -->
 
-<!-- profil-complet:debut v7 -->
+<!-- profil-complet:debut v8 -->
 ## Profil complet (commun)
 
 Pour un projet à plusieurs phases, couches ou domaines.
@@ -144,7 +120,7 @@ Pour un projet à plusieurs phases, couches ou domaines.
 - Découper en lots (gabarit étendu) une tâche qui touche plusieurs couches, de nombreux fichiers, une règle métier complexe, un schéma ou une migration, ou un parcours d'interface ; chaque lot est indépendant, réversible, compilable et vérifiable, et les arbitrages requis précèdent les lots. Pas de lot artificiel pour une petite tâche, parce qu'il coûte une session sans rien isoler.
 <!-- profil-complet:fin -->
 
-<!-- langage-rust:debut v7 -->
+<!-- langage-rust:debut v8 -->
 ## Rust (commun)
 
 - Épingler la toolchain par `rust-toolchain.toml`, parce que formateur et lints changent d'une version à l'autre.
@@ -155,7 +131,7 @@ Pour un projet à plusieurs phases, couches ou domaines.
 - Nommage Rust standard, vérifié par les lints du compilateur.
 <!-- langage-rust:fin -->
 
-<!-- langage-slint:debut v7 -->
+<!-- langage-slint:debut v8 -->
 ## Slint (commun)
 
 - Épingler la même version exacte (`=x.y.z`) pour `slint` et `slint-build`, parce qu'un écart casse la compilation des `.slint`.
@@ -165,7 +141,7 @@ Pour un projet à plusieurs phases, couches ou domaines.
 - Réserver le thread UI à la boucle Slint : le travail long s'exécute ailleurs et revient par `slint::invoke_from_event_loop`, parce qu'un appel bloquant fige la fenêtre.
 <!-- langage-slint:fin -->
 
-<!-- livrable:debut v7 -->
+<!-- livrable:debut v8 -->
 ## Livrable (commun)
 
 - Produire un livrable uniquement sur demande explicite de l'utilisateur, jamais à la clôture d'une tâche (skill `generer-livrable`). La demande atteste la stabilité : ne pas relancer les contrôles applicatifs, sauf mention contraire du projet.
@@ -177,11 +153,20 @@ Pour un projet à plusieurs phases, couches ou domaines.
 - Projet sans exécutable : zip des sources, ou « Aucun livrable » dans `## Livrable`.
 <!-- livrable:fin -->
 
+<!-- stockage:debut v8 -->
+## Stockage de l'application (commun)
+
+- Ancrer tous les chemins d'écriture fixés par l'application, y compris ses valeurs par défaut et celles de ses bibliothèques, dans son dossier d'installation ou ses sous-dossiers : configuration, journaux, données, caches, sauvegardes et fichiers temporaires, parce qu'un livrable doit pouvoir être déplacé, sauvegardé ou supprimé avec son état.
+- Aucun chemin fixé ou utilisé par défaut ne pointe vers `%APPDATA%`, `%LOCALAPPDATA%`, `%USER%`, `%USERPROFILE%` ou ailleurs hors du dossier de l'application ; un emplacement externe n'est admis que s'il est choisi explicitement par l'utilisateur (configuration, interface, arguments de lancement).
+- Les raccourcis `.lnk` créés dans le dossier Démarrage de Windows à la demande de l'utilisateur sont admis, parce qu'ils utilisent le mécanisme de lancement prévu par Windows.
+<!-- stockage:fin -->
+
 ## Projet
 
 - Finalité : application de bureau qui importe les tables de drop de Warframe depuis le wiki officiel dans une base SQLite locale et indique, pour un type de mission et des objets choisis, les nœuds au meilleur taux de drop ; voir docs/01-PRODUIT.md.
 - Stack et cibles : Rust (édition 2024, crate binaire unique), Slint, rusqlite (`bundled`), mlua (Lua 5.4 embarqué), reqwest ; Windows et Linux ; voir docs/02-ARCHITECTURE.md.
 - Version : `Cargo.toml`.
+- Agent principal : Claude ; l'autre agent seulement en relecture ou en secours ([ADR-031](../_modele-projet/docs/adr/ADR-031-un-agent-principal-par-projet.md)).
 - État : développement ; détail dans docs/PROJECT-MEMORY.md.
 
 ## Autorités propres
