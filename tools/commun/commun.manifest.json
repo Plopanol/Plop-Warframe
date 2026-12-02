@@ -36,7 +36,7 @@
     { "chemin": ".editorconfig", "sha256": "6a59032fce76c65bb33495843a5e10ebf429a1a932b3c0119a269539bdd0fffc", "bloc": "#" },
     { "chemin": ".gitattributes", "sha256": "40d3de13a559535528c39a33192b1ec0e5f0f47671226104f731dc84a17cb2f8", "bloc": "#" },
     { "chemin": ".githooks/pre-commit", "sha256": "37fbbd822071e8ede18798f58d5676930749d5ad75e13acbaee82aad4ff00168" },
-    { "chemin": ".githooks/pre-push", "sha256": "6af275448da3e38f009de4fc03d097e7c5e12d824e9eb9d2c2d5cf8a7ac5edb7" },
+    { "chemin": ".githooks/pre-push", "sha256": "398ddd8366eabe31700c78965a9ce0ce65574ce4401a100d80ec9cc136132bd2" },
     { "chemin": ".gitignore", "sha256": "0646f8d82e8145302e989c7fc05fcb257da614e1b15b0b845306720d8153cb5c", "bloc": "#" },
     { "chemin": "CLAUDE.md", "sha256": "82d93aa559ce3dbcc2b519736ed3dd36a73636cd3429529a9c6322643e61632a" },
     { "chemin": "clippy.toml", "sha256": "0f98f2329ddb42211f93f82e4718bcf802163b37c640bb562969286b7335c84b" },

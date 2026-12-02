@@ -9,7 +9,8 @@ cd "$root" || exit 1
 trap "" PIPE
 
 tool=""
-for f in tools/commun/Test-Publication.ps1 tool/commun/Test-Publication.ps1 outils/Test-Publication.ps1; do
+# The last candidate serves repositories without common tools, such as the ../_memoire vault.
+for f in tools/commun/Test-Publication.ps1 tool/commun/Test-Publication.ps1 outils/Test-Publication.ps1 ../_modele-projet/outils/Test-Publication.ps1; do
     if [ -f "$f" ]; then tool=$f; break; fi
 done
 if [ -z "$tool" ]; then
