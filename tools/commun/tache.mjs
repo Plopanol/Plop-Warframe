@@ -178,7 +178,15 @@ export function computeNext(root, profile, tasks = loadTasks(root)) {
   // Dependencies are required in both profiles because checkNextTask rejects a pointer to a blocked task.
   const ready = task => READY.includes(task.status) && dependenciesOf(task).every(id => byId.get(id)?.status === 'Terminée');
   if (profile === 'complet') {
-    for (const id of roadmapOrder(root)) if (byId.has(id) && ready(byId.get(id))) return byId.get(id);
+    // A task already En cours is resumed before any À faire task, whatever its place in the roadmap,
+    // as in the léger profile: the roadmap orders what to start, not what to abandon midway.
+    const order = roadmapOrder(root);
+    for (const status of READY) {
+      for (const id of order) {
+        const task = byId.get(id);
+        if (task && task.status === status && ready(task)) return task;
+      }
+    }
     return null;
   }
   const order = indexOrder(root);

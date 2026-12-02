@@ -52,6 +52,6 @@
     { "chemin": "tools/commun/generate_notices.mjs", "sha256": "2912d2955190882aa060002200805ad72e23deb3095b96150af95bbc398d1571" },
     { "chemin": "tools/commun/licences/Apache-2.0.txt", "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30" },
     { "chemin": "tools/commun/licences/androidx.datastore/datastore-preferences-external-protobuf.txt", "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d" },
-    { "chemin": "tools/commun/tache.mjs", "sha256": "8e9e9b17421e1c81e8414a33767ba31a5e2791c711411089b7197f8db7dfbf45" }
+    { "chemin": "tools/commun/tache.mjs", "sha256": "6d2f4c1d4151d914f56d0a88a0291c497382f568a37108b95feda71fca9cdf29" }
   ]
 }
