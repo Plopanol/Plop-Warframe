@@ -8,12 +8,18 @@
 //   lot <id> <numéro-ou-nom> <état>              Met à jour la cellule « État » d'un lot de la fiche.
 //   next [--write]                               Calcule la Prochaine tâche ; --write l'écrit et la contrôle.
 //   finish <id> [--sans-version] [--a-valider]   Passe Terminée (ou À valider), met à jour index et Prochaine
-//                                                tâche, incrémente le correctif et complète CHANGELOG.md.
+//                                                tâche, incrémente le correctif et complète CHANGELOG.md, où
+//                                                les entrées « Non publié » rejoignent la nouvelle version.
+//   verif [--complet]                            Lance la vérification rapide (ou le contrôle complet) déclarée
+//                                                dans AGENTS.md ; sortie dans .verif/, une ligne affichée.
+//   leger "<type(portée): sujet>" [--fichiers a,b] [--changelog "<texte>"] [--sans-verif] [--livrable]
+//                                                Commitologie légère en une commande : vérification rapide,
+//                                                entrée « Non publié » de CHANGELOG.md, commit, livrable.
 //
 // Exit codes: 0 conforme, 1 écart ou précondition non remplie, 2 erreur. Node built-ins only (D-9).
-// Writes are limited to the task fiche, docs/tasks/INDEX.md, the Prochaine tâche file, the version file and
-// CHANGELOG.md; line endings and BOM of each file are preserved. Nothing is committed or merged: that stays
-// the agent's job, because only the agent knows what else belongs in the commit.
+// Writes are limited to the task fiche, docs/tasks/INDEX.md, the Prochaine tâche file, the version file,
+// CHANGELOG.md and .verif/; line endings and BOM of each file are preserved. Only leger commits, and only the
+// files the agent staged or named, because only the agent knows what belongs in the commit.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -318,7 +324,7 @@ export function addChangelogEntry(text, version, date, line) {
   const heading = model
     ? model.replace(/\d+\.\d+\.\d+(?:[-+][\w.]+)?/, version).replace(/\d{4}-\d{2}-\d{2}/, date)
     : '## [' + version + '] - ' + date;
-  const entry = [heading, '', line, ''];
+  const entry = [heading, '', ...[].concat(line), ''];
   const at = lines.findIndex((value, i) => !masked[i] && /^## /.test(value) && !/non publi|unreleased/i.test(value));
   if (at >= 0) lines.splice(at, 0, ...entry);
   else {
@@ -326,6 +332,81 @@ export function addChangelogEntry(text, version, date, line) {
     lines.push('', ...entry);
   }
   return lines.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+
+const UNRELEASED = /^## .*(non publi|unreleased)/i;
+
+function sectionBounds(lines, masked, start) {
+  const end = lines.findIndex((value, i) => i > start && !masked[i] && /^## /.test(value));
+  return end < 0 ? lines.length : end;
+}
+
+// Light commits record their line here; the next finish moves the section into the released version.
+export function addUnreleasedEntry(text, line) {
+  const lines = text.split('\n');
+  const masked = maskLines(lines);
+  const at = lines.findIndex((value, i) => !masked[i] && UNRELEASED.test(value));
+  if (at < 0) {
+    const block = ['## Non publié', '', line, ''];
+    const first = lines.findIndex((value, i) => !masked[i] && /^## /.test(value));
+    if (first >= 0) lines.splice(first, 0, ...block);
+    else {
+      while (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
+      lines.push('', ...block);
+    }
+  } else {
+    let last = sectionBounds(lines, masked, at) - 1;
+    while (last > at && lines[last].trim() === '') last--;
+    lines.splice(last + 1, 0, ...(last === at ? ['', line] : [line]));
+  }
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+
+export function takeUnreleased(text) {
+  const lines = text.split('\n');
+  const masked = maskLines(lines);
+  const at = lines.findIndex((value, i) => !masked[i] && UNRELEASED.test(value));
+  if (at < 0) return { text, items: [] };
+  const end = sectionBounds(lines, masked, at);
+  const items = lines.slice(at + 1, end).filter(value => value.trim() !== '');
+  lines.splice(at, end - at);
+  return { text: lines.join('\n').replace(/\n{3,}/g, '\n\n'), items };
+}
+
+// --- Checks run quietly ----------------------------------------------------------------------------------
+// A build log read back on every later call costs more than the check itself: the output goes to .verif/,
+// and only a summary, or the tail of a failure, reaches the agent.
+const LOG_DIR = '.verif';
+const TAIL = 25;
+
+export function checkCommand(agentsText, complet) {
+  const name = complet ? 'Contrôle complet' : 'Vérification rapide';
+  const line = agentsText.split('\n').find(value => new RegExp('^[-*]\\s*\\*{0,2}' + name, 'i').test(value.trim()));
+  return line?.match(/`([^`]+)`/)?.[1] ?? null;
+}
+
+function runLogged(root, command, logName) {
+  fs.mkdirSync(path.join(root, LOG_DIR), { recursive: true });
+  // Self-ignoring folder, so no project .gitignore has to know about it.
+  if (!exists(root, LOG_DIR + '/.gitignore')) fs.writeFileSync(path.join(root, LOG_DIR, '.gitignore'), '*\n');
+  const log = LOG_DIR + '/' + logName;
+  const started = Date.now();
+  const result = spawnSync(command, { cwd: root, shell: true, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
+  const output = ((result.stdout ?? '') + (result.stderr ?? '') + (result.error ? String(result.error) : '')).replace(/\r\n/g, '\n');
+  fs.writeFileSync(path.join(root, log), '$ ' + command + '\n' + output);
+  return {
+    ok: result.status === 0, code: result.status, log, seconds: Math.round((Date.now() - started) / 1000),
+    tail: output.trimEnd().split('\n').slice(-TAIL),
+  };
+}
+
+function quickCheck(root, complet = false) {
+  const name = complet ? 'Contrôle complet' : 'Vérification rapide';
+  const command = exists(root, 'AGENTS.md') ? checkCommand(readText(root, 'AGENTS.md').text, complet) : null;
+  if (!command) return { ok: null, lines: [name + ' : non déclarée (commande entre backticks dans « ## Commandes et contrôles » d’AGENTS.md), non exécutée'] };
+  const run = runLogged(root, command, complet ? 'complet.log' : 'rapide.log');
+  if (run.ok) return { ok: true, lines: [name + ' réussie (' + run.seconds + ' s) ; journal ' + run.log] };
+  return { ok: false, lines: [name + ' ÉCHOUÉE (code ' + run.code + ', ' + run.seconds + ' s) ; journal complet ' + run.log + ' ; fin :', ...run.tail.map(value => '  ' + value)] };
 }
 
 // --- Fiche content ---------------------------------------------------------------------------------------
@@ -560,7 +641,9 @@ function cmdFinish(root, profile, args) {
     const entry = '- ' + label(id) + ' : ' + (task.title ?? '');
     if (exists(root, 'CHANGELOG.md')) {
       const changelog = readText(root, 'CHANGELOG.md');
-      writeText(root, 'CHANGELOG.md', changelog, addChangelogEntry(changelog.text, bump.version, date, entry));
+      const unreleased = takeUnreleased(changelog.text);
+      writeText(root, 'CHANGELOG.md', changelog, addChangelogEntry(unreleased.text, bump.version, date, [entry, ...unreleased.items]));
+      if (unreleased.items.length > 0) out.push('CHANGELOG.md : ' + unreleased.items.length + ' ligne(s) « Non publié » rattachée(s) à ' + bump.version);
     } else fs.writeFileSync(path.join(root, 'CHANGELOG.md'), addChangelogEntry('# Changelog\n', bump.version, date, entry));
     out.push('Version : ' + bump.old + ' → ' + bump.version + ' (' + bump.file + ') ; CHANGELOG.md complété');
   } else if (!toValidate) out.push('Version : inchangée (--sans-version)');
@@ -574,6 +657,84 @@ function cmdFinish(root, profile, args) {
   return toValidate || errors.length > 0 ? 1 : 0;
 }
 
+function cmdVerif(root, profile, args) {
+  const check = quickCheck(root, Boolean(args.complet));
+  console.log(check.lines.join('\n'));
+  return check.ok === false ? 1 : check.ok === null ? 2 : 0;
+}
+
+const NO_CHANGELOG = ['docs', 'chore', 'test', 'ci', 'build', 'style'];
+
+function cmdLeger(root, profile, args) {
+  const message = args.positional[0] ?? '';
+  const parts = message.match(/^([a-z]+)(\([^)]+\))?!?: (\S.*)$/);
+  if (!parts) throw new Failure('message attendu au format Conventional Commits : « type(portée): sujet »', 2);
+  if (!isRepository(root)) throw new Failure('pas un dépôt Git', 2);
+  if (args.fichiers) {
+    const files = args.fichiers.split(',').map(value => value.trim()).filter(Boolean);
+    const added = git(root, ['add', '--', ...files]);
+    if (!added.ok) throw new Failure('git add : ' + added.err);
+  }
+  const staged = listLines(git(root, ['diff', '--cached', '--name-only']).out);
+  if (staged.length === 0) {
+    const modified = listLines(git(root, ['status', '--porcelain']).out).map(value => value.slice(3));
+    throw new Failure('rien d’indexé : nommer les fichiers de la demande par --fichiers a,b'
+      + (modified.length > 0 ? ' (modifiés : ' + modified.slice(0, 10).join(', ') + (modified.length > 10 ? ', …' : '') + ')' : ''));
+  }
+  const out = [];
+  const docsOnly = staged.every(file => file.endsWith('.md') || file.startsWith('docs/'));
+  if (args['sans-verif'] || docsOnly) out.push('Vérification rapide : non exécutée (' + (docsOnly ? 'changement documentaire' : '--sans-verif') + ')');
+  else {
+    const check = quickCheck(root);
+    out.push(...check.lines);
+    if (check.ok === false) {
+      out.push('Rien n’est commité ; les fichiers restent indexés.');
+      console.log(out.join('\n'));
+      return 1;
+    }
+  }
+
+  const [, type, , subject] = parts;
+  const entry = args.changelog ?? (NO_CHANGELOG.includes(type) ? null : subject.charAt(0).toUpperCase() + subject.slice(1));
+  if (entry) {
+    // A foreign, unstaged change to CHANGELOG.md would otherwise slip into this commit.
+    if (listLines(git(root, ['diff', '--name-only', '--', 'CHANGELOG.md']).out).length > 0) {
+      throw new Failure('CHANGELOG.md porte des modifications non indexées : les indexer ou les mettre de côté d’abord');
+    }
+    const line = '- ' + entry.replace(/^[-*]\s+/, '');
+    if (exists(root, 'CHANGELOG.md')) {
+      const changelog = readText(root, 'CHANGELOG.md');
+      writeText(root, 'CHANGELOG.md', changelog, addUnreleasedEntry(changelog.text, line));
+    } else fs.writeFileSync(path.join(root, 'CHANGELOG.md'), addUnreleasedEntry('# Changelog\n', line));
+    git(root, ['add', '--', 'CHANGELOG.md']);
+    out.push('CHANGELOG.md : « Non publié » ' + line);
+  } else out.push('CHANGELOG.md : inchangé (type ' + type + ')');
+
+  const commit = spawnSync('git', ['commit', '-q', '-m', message], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (commit.status !== 0) {
+    const tail = ((commit.stdout ?? '') + (commit.stderr ?? '')).replace(/\r\n/g, '\n').trimEnd().split('\n').slice(-TAIL);
+    out.push('Commit REFUSÉ (hook ou Git) ; fichiers et CHANGELOG.md restent indexés ; fin :', ...tail.map(value => '  ' + value));
+    console.log(out.join('\n'));
+    return 1;
+  }
+  out.push('Commit ' + git(root, ['rev-parse', '--short', 'HEAD']).out + ' : ' + message + ' (' + staged.length + ' fichier(s))');
+
+  if (args.livrable) {
+    if (!exists(root, 'tools/livrable.ps1')) out.push('Livrable : aucun tools/livrable.ps1, non construit');
+    else {
+      const run = runLogged(root, 'pwsh -NoProfile -File tools/livrable.ps1', 'livrable.log');
+      if (run.ok) out.push('Livrable construit (' + run.seconds + ' s) ; journal ' + run.log + ' ; fin :', ...run.tail.slice(-3).map(value => '  ' + value));
+      else {
+        out.push('Livrable ÉCHOUÉ (code ' + run.code + ', ' + run.seconds + ' s) ; le commit est fait ; journal ' + run.log + ' ; fin :', ...run.tail.map(value => '  ' + value));
+        console.log(out.join('\n'));
+        return 1;
+      }
+    }
+  }
+  console.log(out.join('\n'));
+  return 0;
+}
+
 // --- Entry point -----------------------------------------------------------------------------------------
 const COMMANDS = {
   status: { run: cmdStatus, flags: [], values: [] },
@@ -582,6 +743,8 @@ const COMMANDS = {
   lot: { run: cmdLot, flags: [], values: [], needsId: true },
   next: { run: cmdNext, flags: ['write'], values: [] },
   finish: { run: cmdFinish, flags: ['sans-version', 'a-valider'], values: [], needsId: true },
+  verif: { run: cmdVerif, flags: ['complet'], values: [] },
+  leger: { run: cmdLeger, flags: ['sans-verif', 'livrable'], values: ['fichiers', 'changelog'] },
 };
 
 function parseArgs(spec, argv) {
@@ -604,7 +767,7 @@ export function main(argv, root = process.cwd()) {
   const [command, ...rest] = argv;
   const spec = COMMANDS[command];
   if (!spec) {
-    console.error((command ? 'Commande inconnue : ' + command + '\n' : '') + 'Usage : node ' + scriptPath() + ' status | new "<titre>" | start <id> | lot <id> <lot> <état> | next [--write] | finish <id>  (depuis la racine du projet)');
+    console.error((command ? 'Commande inconnue : ' + command + '\n' : '') + 'Usage : node ' + scriptPath() + ' status | new "<titre>" | start <id> | lot <id> <lot> <état> | next [--write] | finish <id> | verif [--complet] | leger "<type(portée): sujet>"  (depuis la racine du projet)');
     return 2;
   }
   try {

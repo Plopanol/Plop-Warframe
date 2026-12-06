@@ -23,3 +23,5 @@ prefix_rule(pattern = ["node", "tools/commun/tache.mjs", "next"], decision = "al
 prefix_rule(pattern = ["node", "tool/commun/tache.mjs", "status"], decision = "allow")
 prefix_rule(pattern = ["node", "tool/commun/tache.mjs", "next"], decision = "allow")
 prefix_rule(pattern = ["node", "../_memoire/outils/index.mjs", "--cherche"], decision = "allow")
+prefix_rule(pattern = ["node", "tools/commun/tache.mjs", "verif"], decision = "allow")
+prefix_rule(pattern = ["node", "tool/commun/tache.mjs", "verif"], decision = "allow")

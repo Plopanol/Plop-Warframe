@@ -1,4 +1,5 @@
 {
+  "model": "opusplan",
   "permissions": {
     "allow": [
       "Bash(git status:*)",
@@ -40,7 +41,15 @@
       "PowerShell(node tools/commun/tache.mjs next)",
       "PowerShell(node tool/commun/tache.mjs status)",
       "PowerShell(node tool/commun/tache.mjs next)",
-      "PowerShell(node ../_memoire/outils/index.mjs --cherche:*)"
+      "PowerShell(node ../_memoire/outils/index.mjs --cherche:*)",
+      "Bash(node tools/commun/tache.mjs verif)",
+      "Bash(node tools/commun/tache.mjs verif --complet)",
+      "Bash(node tool/commun/tache.mjs verif)",
+      "Bash(node tool/commun/tache.mjs verif --complet)",
+      "PowerShell(node tools/commun/tache.mjs verif)",
+      "PowerShell(node tools/commun/tache.mjs verif --complet)",
+      "PowerShell(node tool/commun/tache.mjs verif)",
+      "PowerShell(node tool/commun/tache.mjs verif --complet)"
     ],
     "deny": [
       "Read(./.env)",

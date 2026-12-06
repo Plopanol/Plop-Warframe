@@ -7,7 +7,8 @@ description: Démarre une tâche TASK-XXX (ou la prochaine tâche planifiée) se
 
 Lire la vérification rapide et le contrôle complet dans `## Commandes et contrôles` d'`AGENTS.md`, et les particularités dans `AGENTS.md`, qui prévaut sur ce skill. Les commandes `tache.mjs` se lancent depuis la racine du projet (`tool/commun/` si c'est le dossier d'outillage déclaré).
 
-1. `node tools/commun/tache.mjs status` : branche, changements non commités, branches `task/` et `bug/` non fusionnées, tâches actives, Prochaine tâche, questions ouvertes. Préserver les changements qui ne viennent pas de l'agent. S'il y a une branche non fusionnée, demander à l'utilisateur s'il faut la fusionner, la reprendre ou partir de la branche principale, et attendre sa réponse (une phrase de reprise qui nomme la branche vaut réponse).
+0. Vérifier que la demande relève du niveau Lourd du tri du socle ou nomme une TASK ; une demande Micro ou Standard passe par `commitologie-legere`, parce que démarrer une tâche coûte plus que le petit travail lui-même.
+1. `node tools/commun/tache.mjs status`, sauf si sa sortie est déjà dans le contexte (hook de démarrage de Claude) : branche, changements non commités, branches `task/` et `bug/` non fusionnées, tâches actives, Prochaine tâche, questions ouvertes. Préserver les changements qui ne viennent pas de l'agent. S'il y a une branche non fusionnée, demander à l'utilisateur s'il faut la fusionner, la reprendre ou partir de la branche principale, et attendre sa réponse (une phrase de reprise qui nomme la branche vaut réponse).
 2. Identifier la tâche : celle demandée, sinon la Prochaine tâche affichée. Lire sa fiche.
 3. Lire `docs/PROJECT-MEMORY.md`, puis seulement la route concernée et les ADR, BUG et questions liés à la fiche, parce que charger toute la documentation coûte sans éclairer.
 4. Si la tâche touche la toolchain, le build, le langage, le livrable ou l'outillage agent : `node ../_memoire/outils/index.mjs --cherche <mots>` et lire seulement les fiches retournées.
@@ -17,7 +18,7 @@ Lire la vérification rapide et le contrôle complet dans `## Commandes et contr
 8. `node tools/commun/tache.mjs start <id>` : contrôle statut et dépendances, crée ou reprend `task/XXX-description` depuis la branche principale, passe la fiche `En cours` et met l'index à jour. Code 1 : s'arrêter et rendre compte de la précondition manquante. Une correction de bug passe par `signaler-bug`.
 9. Tâche découpée : poursuivre par `orchestrer-tache`. Sinon, implémenter ; les changements de fiche et d'index entrent dans le commit de la tâche.
 
-Pendant le travail : vérification rapide avant chaque commit, sauf commit purement documentaire (le hook pre-commit lance alors seulement Test-Docs) ; contrôle complet seulement à la clôture, parce qu'il s'exécute une fois par tâche.
+Pendant le travail : vérification rapide par `node tools/commun/tache.mjs verif` avant chaque commit, sauf commit purement documentaire (le hook pre-commit lance alors seulement Test-Docs) ; contrôle complet seulement à la clôture, parce qu'il s'exécute une fois par tâche.
 
 Rapport : tâche, branche, lots prévus, contrôles annoncés, questions ouvertes.
 

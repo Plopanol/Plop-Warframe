@@ -46,23 +46,31 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 
 ### Tâches et anomalies
 
+- Trier chaque demande avant d'agir, parce que la procédure doit coûter moins que le travail. L'utilisateur peut imposer le niveau ; une demande qui nomme une TASK ou un BUG suit sa fiche ; une demande qui franchit en cours de route un critère du niveau supérieur s'arrête et propose le passage.
+
+| Niveau | Exemples | Critères | Procédure |
+|---|---|---|---|
+| Micro | Libellé, bouton, petit correctif | 1 à 3 fichiers, une couche, rien de durable | `commitologie-legere`, sans plan |
+| Standard | Petite fonctionnalité, écran simple | Jusqu'à 8 fichiers environ, approche évidente | `commitologie-legere`, plan validé d'abord |
+| Lourd | Refonte d'interface, changement de framework, migration | Plusieurs couches, schéma, décision durable ou irréversible | `creer-tache`, `demarrer-tache`, `orchestrer-tache`, `cloturer-tache` |
+
+- La commitologie légère dispense de fiche, de branche dédiée et d'incrément de version ; un défaut à confirmer, à suivre ou grave passe par `signaler-bug`.
 - Un travail : `docs/tasks/TASK-XXX-description.md` ; une anomalie : `docs/bugs/BUG-XXX-description.md` ; une décision : `docs/adr/ADR-XXX-description.md` ; chacune avec sa ligne dans l'`INDEX.md` de son dossier. Identifiants à trois chiffres, séquentiels, jamais réutilisés ; ne renommer ni déplacer aucune fiche, parce que liens et historique Git en dépendent.
-- La fiche fait foi pour le statut ; l'index l'affiche. Statuts autorisés :
-  - TASK : À cadrer, À faire, En cours, Bloquée, À valider, Terminée, Reportée, Abandonnée.
-  - BUG : Signalé, Confirmé, En cours, Bloqué, Corrigé à vérifier, Clos, Doublon, Rejeté.
-  - ADR : Proposée, Acceptée, Remplacée par ADR-XXX, Rejetée, Obsolète.
+- La fiche fait foi pour le statut ; l'index l'affiche et liste en tête les statuts autorisés, que `check_docs.mjs` contrôle.
 - `À valider` signifie implémenté, en attente de la validation décrite dans la fiche. `Terminée` et `Clos` exigent tous les critères satisfaits et une preuve datée dans la fiche ; `Corrigé à vérifier` n'est jamais `Clos`. Un défaut conservé passe à `Clos` avec un lien vers son entrée de `docs/DETTE.md`.
 - Priorité d'une TASK : Haute, Normale, Basse. Gravité d'un BUG : Bloquante, Majeure, Normale, Mineure.
 - Créer, démarrer, orchestrer et clôturer une tâche par les skills `creer-tache`, `demarrer-tache`, `orchestrer-tache` et `cloturer-tache`, qui confient identifiant, index, statuts, `Prochaine tâche`, version et `CHANGELOG.md` à `tools/commun/tache.mjs`, parce qu'une mise à jour à la main oublie un document dérivé. Aucun `JOURNAL.md` : la fiche et Git portent l'historique.
 
 ### Session de travail
 
-- Ouvrir la session par `node tools/commun/tache.mjs status` et préserver les changements qui ne viennent pas de l'agent, parce qu'ils appartiennent à l'utilisateur.
+- Ouvrir la session par `node tools/commun/tache.mjs status` (Claude : déjà injecté par le hook de démarrage, ne pas le relancer) et préserver les changements qui ne viennent pas de l'agent, parce qu'ils appartiennent à l'utilisateur.
 - Se limiter à la tâche autorisée et à une tranche vérifiable, sans étendre le périmètre ; faire valider une approche non triviale par le mode plan, parce qu'un plan validé évite de défaire du travail.
 - Ne toucher `docs/PROJECT-MEMORY.md` que si une route de lecture change, parce que c'est une carte, pas un journal.
 - Séparer contrôles réussis, échoués et non exécutés ; ne jamais déclarer terminé ce qui reste à valider.
 - Valider manuellement ce qui touche un écran ou un comportement visible : construire, puis demander le test à l'utilisateur en listant écrans, actions et résultats attendus, parce que les tests d'UI automatisés sont fragiles.
-- Déléguer à des sous-agents uniquement selon le skill `orchestrer-tache` (brief, modèle et effort, parallélisme, rapport), parce qu'un sous-agent repart à froid et ne sait que ce que son brief lui donne.
+- Déléguer à des sous-agents uniquement selon le skill `orchestrer-tache`, donc jamais en Micro ou Standard, parce qu'un sous-agent repart à froid et que son brief et son exploration coûtent plus qu'un petit travail.
+- Une demande ou une tâche par session, puis `/clear` (Claude) ou une nouvelle session (Codex), parce que chaque appel relit tout le contexte accumulé.
+- Lancer les contrôles par `node tools/commun/tache.mjs verif [--complet]`, qui journalise dans `.verif/` et n'affiche qu'un résumé ou la fin d'un échec, plutôt que la commande brute, parce qu'une sortie de build reste dans le contexte et se relit à chaque appel.
 
 ### Mémoire commune (coffre)
 
@@ -73,11 +81,11 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 
 ### Git et version
 
-- Travailler sur une branche `task/XXX-description` ou `bug/XXX-description`, fusionnée localement dans la branche principale après les contrôles, parce que la branche principale doit rester saine.
+- Hors commitologie légère, travailler sur une branche `task/XXX-description` ou `bug/XXX-description`, fusionnée localement dans la branche principale après les contrôles, parce que la branche principale doit rester saine.
 - Un commit par tâche ou correction (un par lot pour une tâche découpée), sans changement non lié, parce qu'un commit ciblé se relit et se défait seul.
 - Conventional Commits : `type(portée): sujet` en français, à l'impératif, sans point final ; le corps référence la TASK ou le BUG.
 - Ni push ni réécriture d'historique publié sans demande explicite.
-- SemVer : la clôture de toute tâche ou correction qui touche le code incrémente le correctif et complète `CHANGELOG.md` dans le même commit, parce que chaque état doit rester identifiable.
+- SemVer : la clôture de toute tâche ou correction qui touche le code incrémente le correctif et complète `CHANGELOG.md` dans le même commit, en y rattachant les lignes `Non publié` des commits légers, parce que chaque état doit rester identifiable.
 
 ### Code
 

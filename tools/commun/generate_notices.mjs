@@ -1,4 +1,5 @@
-// Generates the third-party licence notices (NOTICES.md) of a Rust project from `cargo metadata`.
+// Generates the third-party licence notices (NOTICES.md) of a Rust project from `cargo metadata`, and, with --npm,
+// of the npm packages its web interface bundles, from package-lock.json.
 // Run from the project root: node tools/commun/generate_notices.mjs [options]; --help lists them.
 // Why generated: the notices ship with every deliverable that embeds dependencies (modules/livrable.md), and
 // a hand-kept list drifts from Cargo.lock; the texts come from the sources Cargo already downloaded.
@@ -109,6 +110,69 @@ export function distributedPackages(metadata) {
   return [...reached].map(id => packages.get(id)).sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
 }
 
+// npm packages shipped in the bundle: the production tree of the root package.json, as npm laid it out in
+// package-lock.json (lockfile v2+, whose `packages` keys are install paths). devDependencies never enter, because
+// they are build tools; `include` names the exceptions whose code the bundler compiles in (the Svelte runtime),
+// without their own dependencies, which are mostly compiler code: the project lists the runtime ones too.
+// An optional dependency counts only when `isInstalled` says it is, since npm skips other platforms' binaries.
+export function npmDistributedPackages(lock, include = [], isInstalled = () => true) {
+  if (!lock || !(lock.lockfileVersion >= 2) || !lock.packages) throw new Error('package-lock.json : lockfileVersion 2 ou 3 requis (npm 7 ou plus)');
+  const entries = lock.packages;
+  const locate = (from, name) => {
+    let base = from;
+    for (;;) {
+      const candidate = (base ? base + '/' : '') + 'node_modules/' + name;
+      if (entries[candidate]) return entries[candidate].link ? entries[candidate].resolved : candidate;
+      if (!base) return null;
+      const cut = base.lastIndexOf('/node_modules/');
+      base = cut < 0 ? '' : base.slice(0, cut);
+    }
+  };
+  const edges = entry => {
+    const optionalPeers = Object.entries(entry.peerDependenciesMeta ?? {}).filter(([, meta]) => meta?.optional).map(([name]) => name);
+    return [
+      ...Object.keys(entry.dependencies ?? {}).map(name => ({ name, optional: false })),
+      ...Object.keys(entry.peerDependencies ?? {}).map(name => ({ name, optional: optionalPeers.includes(name) })),
+      ...Object.keys(entry.optionalDependencies ?? {}).map(name => ({ name, optional: true })),
+    ];
+  };
+  const reached = new Set();
+  const pending = [{ from: '', edges: edges(entries[''] ?? {}) }];
+  while (pending.length > 0) {
+    const { from, edges: next } = pending.pop();
+    for (const edge of next) {
+      const key = locate(from, edge.name);
+      if (key === null || (edge.optional && !isInstalled(key))) {
+        if (edge.optional) continue;
+        throw new Error('package-lock.json : ' + edge.name + ' (requis par ' + (from || 'la racine') + ') introuvable');
+      }
+      if (reached.has(key)) continue;
+      reached.add(key);
+      pending.push({ from: key, edges: edges(entries[key]) });
+    }
+  }
+  for (const name of include) {
+    const key = locate('', name);
+    if (key === null) throw new Error('--include : ' + name + ' absent de package-lock.json');
+    reached.add(key);
+  }
+  const unique = new Map();
+  for (const key of reached) {
+    const entry = entries[key];
+    const name = entry.name ?? key.slice(key.lastIndexOf('node_modules/') + 'node_modules/'.length);
+    if (!unique.has(name + '@' + entry.version)) unique.set(name + '@' + entry.version, { key, name, version: entry.version, license: entry.license });
+  }
+  return [...unique.values()].sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
+}
+
+// package.json declares `license` as SPDX, or, in old packages, an object or a `licenses` array.
+export function npmLicence(manifest) {
+  const name = value => typeof value === 'string' ? value : value?.type;
+  if (manifest.license) return name(manifest.license) ?? null;
+  const listed = (manifest.licenses ?? []).map(name).filter(Boolean);
+  return listed.length > 0 ? listed.join(' OR ') : null;
+}
+
 export function collectNotices(packages, readPackageFiles, permissive = DEFAULT_PERMISSIVE) {
   const texts = [];
   const digests = new Map();
@@ -123,6 +187,9 @@ export function collectNotices(packages, readPackageFiles, permissive = DEFAULT_
       license = 'voir ' + declared;
       selected = names.filter(name => path.posix.basename(name) === declared);
     } else selected = selectLicenceFiles(names, retainedAlternative(license, permissive));
+    // Apache-2.0 §4(d) asks redistributors to carry the NOTICE file along; limited to npm so that Cargo-only
+    // notices stay exactly as they were.
+    if (item.ecosystem === 'npm') selected.push(...names.filter(name => /^notice/i.test(path.posix.basename(name)) && !selected.includes(name)));
     const references = [];
     for (const name of selected) {
       const content = files.find(file => file.name === name).content;
@@ -133,24 +200,35 @@ export function collectNotices(packages, readPackageFiles, permissive = DEFAULT_
         digests.set(digest, index);
         texts.push({ index, content, packages: [] });
       }
-      const label = item.name + ' ' + item.version;
+      const label = item.name + ' ' + item.version + (item.ecosystem === 'npm' ? ' (npm)' : '');
       if (!texts[index - 1].packages.includes(label)) texts[index - 1].packages.push(label);
       if (!references.includes(index)) references.push(index);
     }
-    entries.push({ name: item.name, version: item.version, license: license ?? 'inconnue', references });
+    entries.push({ name: item.name, version: item.version, license: license ?? 'inconnue', references, ...(item.ecosystem === 'npm' ? { ecosystem: 'npm' } : {}) });
   }
   return { entries, texts };
 }
 
 const cell = value => String(value).replaceAll('|', '\\|');
 
-export function renderNotices({ name, version, projectLicence, preamble, entries, texts }) {
+const packageTable = entries => [
+  '| Paquet | Version | SPDX | Texte |',
+  '|---|---|---|---|',
+  ...entries.map(entry => '| ' + cell(entry.name) + ' | ' + cell(entry.version) + ' | ' + cell(entry.license) + ' | ' +
+    (entry.references.length > 0 ? entry.references.map(index => '[' + index + '](#texte-' + index + ')').join(', ') : '—') + ' |'),
+];
+
+// `npm` true adds the npm section, even empty; otherwise the document is byte for byte the Cargo-only one.
+export function renderNotices({ name, version, projectLicence, preamble, entries: all, texts, npm = false }) {
+  const entries = all.filter(entry => entry.ecosystem !== 'npm');
+  const npmEntries = all.filter(entry => entry.ecosystem === 'npm');
   const covered = entries.filter(entry => entry.references.length > 0);
-  const gaps = entries.filter(entry => entry.references.length === 0);
+  const gaps = all.filter(entry => entry.references.length === 0);
+  const npmCovered = npmEntries.filter(entry => entry.references.length > 0);
   const lines = [
     '# Notices de ' + name,
     '',
-    'Document produit par `tools/commun/generate_notices.mjs` à partir de `Cargo.lock` ; ne pas le modifier à la main. Version applicative ' + version + '.',
+    'Document produit par `tools/commun/generate_notices.mjs` à partir de `Cargo.lock`' + (npm ? ' et de `package-lock.json`' : '') + ' ; ne pas le modifier à la main. Version applicative ' + version + '.',
     '',
     '## ' + name,
     '',
@@ -161,16 +239,22 @@ export function renderNotices({ name, version, projectLicence, preamble, entries
     '',
     covered.length + ' paquet(s) dont le texte de licence est reproduit en annexe, sur ' + entries.length + ' paquet(s) du graphe distribué.',
     '',
-    '| Paquet | Version | SPDX | Texte |',
-    '|---|---|---|---|',
-    ...entries.map(entry => '| ' + cell(entry.name) + ' | ' + cell(entry.version) + ' | ' + cell(entry.license) + ' | ' +
-      (entry.references.length > 0 ? entry.references.map(index => '[' + index + '](#texte-' + index + ')').join(', ') : '—') + ' |'),
+    ...packageTable(entries),
     '',
+    ...(npm ? [
+      '## Paquets npm distribués',
+      '',
+      'Paquets compilés dans l’interface : arbre de production de `package.json`, plus les paquets de développement dont le code est embarqué. ' +
+        npmCovered.length + ' paquet(s) dont le texte de licence est reproduit en annexe, sur ' + npmEntries.length + ' paquet(s).',
+      '',
+      ...(npmEntries.length > 0 ? packageTable(npmEntries) : ['Aucun.']),
+      '',
+    ] : []),
     '## Lacunes amont',
     '',
     'Les paquets suivants ne publient aucun fichier de licence identifiable dans leur source ; seule leur déclaration SPDX est disponible.',
     '',
-    ...(gaps.length > 0 ? gaps.map(entry => '- ' + entry.name + ' ' + entry.version + ' — ' + entry.license) : ['Aucune.']),
+    ...(gaps.length > 0 ? gaps.map(entry => '- ' + entry.name + ' ' + entry.version + (entry.ecosystem === 'npm' ? ' (npm)' : '') + ' — ' + entry.license) : ['Aucune.']),
     '',
     '## Textes de licence',
     '',
@@ -192,23 +276,29 @@ const USAGE = `Usage : node generate_notices.mjs [options]  (depuis la racine du
   --licence <SPDX>              licence du projet (défaut : champ license du manifeste)
   --allow <SPDX,SPDX>           licences ajoutées à la liste des permissives
   --preamble <fichier.md>       sections propres au projet, insérées avant les paquets
-  --deny                        lance d'abord « cargo deny check licenses » (non exécuté si absent)
+  --npm <dossier>               ajoute les paquets npm de production (package-lock.json et node_modules/ du dossier)
+  --include <paquet,paquet>     avec --npm : paquets de développement embarqués dans le bundle (runtime Svelte :
+                                svelte,clsx,esm-env), sans leurs dépendances
+  --deny                       lance d'abord « cargo deny check licenses » (non exécuté si absent)
   --check                       compare sans écrire ; code 1 si le fichier diffère`;
 
 export function parseArguments(argv) {
-  const options = { manifest: 'Cargo.toml', out: 'NOTICES.md', allow: [] };
-  const valued = { '--manifest-path': 'manifest', '--out': 'out', '--target': 'target', '--name': 'name', '--licence': 'licence', '--preamble': 'preamble' };
+  const options = { manifest: 'Cargo.toml', out: 'NOTICES.md', allow: [], include: [] };
+  const valued = { '--manifest-path': 'manifest', '--out': 'out', '--target': 'target', '--name': 'name', '--licence': 'licence', '--preamble': 'preamble', '--npm': 'npm' };
+  const list = value => (value ?? '').split(',').map(item => item.trim()).filter(Boolean);
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--deny') options.deny = true;
     else if (arg === '--check') options.check = true;
     else if (arg === '--help') options.help = true;
-    else if (arg === '--allow') options.allow = (argv[++i] ?? '').split(',').map(value => value.trim()).filter(Boolean);
+    else if (arg === '--allow') options.allow = list(argv[++i]);
+    else if (arg === '--include') options.include = list(argv[++i]);
     else if (valued[arg]) {
       if (argv[i + 1] === undefined) throw new Error('Valeur manquante pour ' + arg);
       options[valued[arg]] = argv[++i];
     } else throw new Error('Option inconnue : ' + arg);
   }
+  if (options.include.length > 0 && options.npm === undefined) throw new Error('--include exige --npm');
   return options;
 }
 
@@ -219,6 +309,21 @@ function runDeny(manifest) {
   if (probe.status !== 0) return { skipped: true };
   const run = spawnSync('cargo', ['deny', '--manifest-path', manifest, 'check', 'licenses'], { encoding: 'utf8' });
   return { skipped: false, ok: run.status === 0, output: (run.stdout + run.stderr).trim() };
+}
+
+// The lock says what is shipped; node_modules/ supplies the texts and must match it (npm ci after a lock change).
+function readNpmPackages(root, include) {
+  const lockPath = path.join(root, 'package-lock.json');
+  if (!fs.existsSync(lockPath)) throw new Error('package-lock.json introuvable dans ' + root);
+  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+  return npmDistributedPackages(lock, include, key => fs.existsSync(path.join(root, key))).map(item => {
+    const directory = path.join(root, item.key);
+    const manifestPath = path.join(directory, 'package.json');
+    if (!fs.existsSync(manifestPath)) throw new Error('Paquet absent de node_modules : ' + item.name + ' ' + item.version + ' (npm ci)');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    if (manifest.version !== item.version) throw new Error(item.key + ' : version ' + manifest.version + ' installée, ' + item.version + ' verrouillée (npm ci)');
+    return { ...item, ecosystem: 'npm', directory, license: item.license ?? npmLicence(manifest) };
+  });
 }
 
 function main(argv) {
@@ -250,14 +355,18 @@ function main(argv) {
     }
     return names.map(name => ({ name, content: fs.readFileSync(path.join(directory, name)) }));
   };
+  const npmPackages = options.npm === undefined ? [] : readNpmPackages(path.resolve(options.npm), options.include);
+  const readAnyPackageFiles = item => item.ecosystem === 'npm'
+    ? listLicenceFileNames(item.directory).map(name => ({ name, content: fs.readFileSync(path.join(item.directory, name)) }))
+    : readPackageFiles(item);
   const permissive = [...DEFAULT_PERMISSIVE, ...options.allow];
-  const { entries, texts } = collectNotices(packages, readPackageFiles, permissive);
+  const { entries, texts } = collectNotices([...packages, ...npmPackages], readAnyPackageFiles, permissive);
   const preamble = options.preamble ? fs.readFileSync(path.resolve(options.preamble), 'utf8').replace(/\r\n/g, '\n') : '';
   const document = renderNotices({
     name: options.name ?? primary?.name ?? path.basename(workspace),
     version: primary?.version ?? 'inconnue',
     projectLicence: options.licence ?? primary?.license,
-    preamble, entries, texts,
+    preamble, entries, texts, npm: options.npm !== undefined,
   });
   const out = path.resolve(options.out);
   const summary = entries.length + ' paquet(s), ' + texts.length + ' texte(s) distinct(s), ' + entries.filter(entry => entry.references.length === 0).length + ' lacune(s) amont';
