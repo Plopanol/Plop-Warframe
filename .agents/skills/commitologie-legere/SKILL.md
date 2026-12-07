@@ -1,6 +1,6 @@
 ---
 name: commitologie-legere
-description: Traite une demande Micro ou Standard sans fiche ni branche - ajout d'un bouton, libellé, petit correctif, petite fonctionnalité - puis vérification rapide, entrée « Non publié » du CHANGELOG, commit local et livrable par une seule commande tools/commun/tache.mjs leger. À utiliser pour toute demande que le tri du socle classe Micro ou Standard, ou quand l'utilisateur choisit la commitologie légère ou le mode léger.
+description: Traite une demande Micro ou Standard sans fiche ni branche - ajout d'un bouton, libellé, petit correctif, petite fonctionnalité - puis vérification rapide, entrée « Non publié » du CHANGELOG, commit local par une seule commande tools/commun/tache.mjs leger. À utiliser pour toute demande que le tri du socle classe Micro ou Standard, ou quand l'utilisateur choisit la commitologie légère ou le mode léger.
 ---
 
 # Commitologie légère
@@ -14,22 +14,22 @@ Pour une demande Micro ou Standard (tri du socle, section « Tâches et anomalie
 5. Une seule commande pour finir, avec les fichiers de la demande :
 
    ```
-   node tools/commun/tache.mjs leger "<type(portée): sujet>" --fichiers <f1>,<f2> [--livrable]
+   node tools/commun/tache.mjs leger "<type(portée): sujet>" --fichiers <f1>,<f2>
    ```
 
-   Elle lance la vérification rapide d'`AGENTS.md` en silence (journal dans `.verif/`), ajoute le sujet sous `## Non publié` du `CHANGELOG.md` (sauf pour `docs`, `chore`, `test`, `ci`, `build` et `style`, ou avec le texte de `--changelog`), commite les seuls fichiers nommés et, avec `--livrable`, construit le livrable par `tools/livrable.ps1`. Les modifications étrangères restent hors du commit.
+   Elle lance la vérification rapide d'`AGENTS.md` en silence (journal dans `.verif/`), ajoute le sujet sous `## Non publié` du `CHANGELOG.md` (sauf pour `docs`, `chore`, `test`, `ci`, `build` et `style`, ou avec le texte de `--changelog`) et commite les seuls fichiers nommés. Les modifications étrangères restent hors du commit.
 6. Code 1 : lire la fin de journal affichée, corriger, relancer la même commande. Ne pas ouvrir le journal complet si la fin suffit, parce que chaque ligne relue se repaie à chaque appel suivant. Après un second échec, rendre compte.
-7. Livrable : passer `--livrable` si le projet en déclare un (`## Livrable` d'`AGENTS.md`), sauf si l'utilisateur dit « sans livrable ». Choisir ce mode vaut demande explicite de livrable.
+7. Livrable : ne pas le construire, parce que la construction est longue et que l'utilisateur la lance quand il en a besoin. Ne passer `--livrable` que si l'utilisateur le demande explicitement dans cette demande.
 8. Comportement visible : donner à l'utilisateur les écrans, actions et résultats attendus pour qu'il valide.
 
 Hors de ce workflow : fiche de tâche, index, roadmap, numéro de version, push. Les lignes `Non publié` rejoignent la version suivante à la prochaine clôture d'une tâche (`tache.mjs finish`).
 
-Rapport (moins de 8 lignes) : résultat, fichiers, sortie de `tache.mjs leger` (contrôle, commit, livrable), validation à faire.
+Rapport (moins de 8 lignes) : résultat, fichiers, sortie de `tache.mjs leger` (contrôle, commit), validation à faire.
 
 ## Points de variation
 
 Le projet les déclare dans `AGENTS.md`, sans modifier ce skill :
 
 - des seuils de tri plus précis ;
-- l'interdiction du livrable automatique (build trop long) ;
+- la construction automatique du livrable, à déclarer dans `AGENTS.md` si le projet la veut à chaque demande ;
 - un type de commit qui doit ou ne doit pas alimenter le CHANGELOG.

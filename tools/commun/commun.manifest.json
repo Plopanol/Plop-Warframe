@@ -12,7 +12,7 @@
   "fichiers": [
     { "chemin": ".agents/skills/capitaliser-lecon/SKILL.md", "sha256": "cfa1156744cf972d39bf593be10ce444355acd3a778a47496dd79524f62b5a14" },
     { "chemin": ".agents/skills/cloturer-tache/SKILL.md", "sha256": "c66630e92a26a834fdef967166d859cefe75f8e69cf1f094f07f9a66633770ba" },
-    { "chemin": ".agents/skills/commitologie-legere/SKILL.md", "sha256": "43eba78788d4477c048a194d98aeb80b4509fd9d1503b60d78865c380fec4e83" },
+    { "chemin": ".agents/skills/commitologie-legere/SKILL.md", "sha256": "611613adf45fa633952674f4e6b793a1c005695b2693cdf273d01d50feead8a4" },
     { "chemin": ".agents/skills/creer-tache/SKILL.md", "sha256": "6be0956c201316eec6b545a7435a1cbc14b543887e790bc20d414762d3bb3dea" },
     { "chemin": ".agents/skills/demarrer-tache/SKILL.md", "sha256": "3ffea6f0be8707863129df16fc9200e77ec58a6635052a64dcf0d163effd401e" },
     { "chemin": ".agents/skills/generer-livrable/SKILL.md", "sha256": "1aa4e3d18fadef6b58299f2deb9e07247cc11e5859236698495fec3833c4eb94" },
@@ -28,7 +28,7 @@
     { "chemin": ".claude/settings.json", "sha256": "3e004a9a02b4a948e6341b68d1facfd9a5cb0f2068690b874c74d428d91b8bd8" },
     { "chemin": ".claude/skills/capitaliser-lecon/SKILL.md", "sha256": "6ce209813272ef84fe63911ae2e0b51b79a1e18295d758884cd4e90826c571c4" },
     { "chemin": ".claude/skills/cloturer-tache/SKILL.md", "sha256": "a33f9d52892e34480ddbd477fa7adf0f49c94d92a651ce45b73b3d14021537c3" },
-    { "chemin": ".claude/skills/commitologie-legere/SKILL.md", "sha256": "4b6e3b11258d53ec4eeac53a03ab88d6e78442429a4c5562f88edd4201f1d2ae" },
+    { "chemin": ".claude/skills/commitologie-legere/SKILL.md", "sha256": "af07a3388c86a687e42a55cf085eeaca3a7bc256ad22803d560eba0f0837f002" },
     { "chemin": ".claude/skills/creer-tache/SKILL.md", "sha256": "43de25ed85f574813b0efecd926b7505900a84094c5b46ca6d587547e2445ce6" },
     { "chemin": ".claude/skills/demarrer-tache/SKILL.md", "sha256": "169d829d61bb55092999be92994acdfe66924394c47285a71f4829c624693c24" },
     { "chemin": ".claude/skills/generer-livrable/SKILL.md", "sha256": "b52307e4a7eb8541908e565a0bac4d379af3a746dee8510df6e1434c14ecc398" },
