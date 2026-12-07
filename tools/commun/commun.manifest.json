@@ -20,7 +20,7 @@
     { "chemin": ".agents/skills/nettoyer-repo/SKILL.md", "sha256": "2a2146895103aec0e0fd11efadf37c1c5bc982c7cd4d10c63a8db2837d4a5600" },
     { "chemin": ".agents/skills/nouvelle-adr/SKILL.md", "sha256": "3536d5f68bf86f063c7ddc0a18b8c75abaf37e9c571ded47c25d110e6aa3e49c" },
     { "chemin": ".agents/skills/orchestrer-tache/SKILL.md", "sha256": "80e21e66f27353b43b1acfbf7224b20e0c42cb2baea2d52a4a671006e521daad" },
-    { "chemin": ".agents/skills/signaler-bug/SKILL.md", "sha256": "98ad7a6007ad2c883821c9bd7fb79d14afbf6f565bd983c18ff0408d59a8e401" },
+    { "chemin": ".agents/skills/signaler-bug/SKILL.md", "sha256": "97a919672b232d9ab90bd07b4c757a607dbea4c1a40b4040546d4e8b1c8d0e01" },
     { "chemin": ".claude/agents/explorateur.md", "sha256": "7c104a37186134da4fee4bdf8dbbcd6e5bba253f287ce9204a9632c7b1f1acd4" },
     { "chemin": ".claude/agents/lot-fort.md", "sha256": "14c86e8442c8fa59af158f5526d044225c55efe30dd885e96e984bd2b5964bbd" },
     { "chemin": ".claude/agents/lot-leger.md", "sha256": "b62c8cb31e3ab30b15a13d55275a96dce7a0a15b0e40a1c864cefc1ea66c6395" },
