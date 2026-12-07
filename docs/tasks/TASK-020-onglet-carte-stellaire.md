@@ -5,6 +5,7 @@
 - **Priorité :** Normale
 - **Dépendances :** TASK-016
 - **Dernière mise à jour :** 2026-11-21
+- **Tag :** Legacy
 - **Fichiers concernés :** `src/db/`, `src/star_chart_view.rs`, `src/ui_bridge/`, `ui/app-window.slint`, `tests/`, docs 01, 02, 04.
 - **Objectif :** un onglet « Carte stellaire » liste les nœuds de la carte, comme les pages Star_Chart et planètes du wiki (Jupiter, Io, Défense, Lvl 15-20), avec des filtres par type de mission et par niveau (demande de l'utilisateur du 2026-11-21). Ces pages sont générées depuis `Module:Missions/data`, déjà importé : la tâche n'ajoute aucune source ni aucun accès réseau ([ADR-001](../adr/ADR-001-modules-lua-wiki-source-donnees.md)).
 - **Travail à réaliser :** arbitrages de l'utilisateur du 2026-11-21 :

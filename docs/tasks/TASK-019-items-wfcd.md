@@ -5,6 +5,7 @@
 - **Priorité :** Normale
 - **Dépendances :** TASK-018
 - **Dernière mise à jour :** 2026-11-20
+- **Tag :** Legacy
 - **Fichiers concernés :** `src/source/`, `src/model.rs`, `src/update.rs`, `src/db/`, `src/item_view.rs`, `src/ui_bridge/`, `ui/app-window.slint`, `tests/`, docs 01, 02, 04, 05, une ADR.
 - **Objectif :** la mise à jour télécharge les fichiers JSON des items de `@wfcd/items` (`https://cdn.jsdelivr.net/npm/@wfcd/items/data/json/`), les garde dans le cache et les importe dans SQLite, (demande de l'utilisateur du 2026-11-20) ; un onglet « Items » les recherche par catégorie (nom du fichier JSON) et par nom (champ `name`) et affiche, à la sélection, toutes les informations de l'item en tableau (ajout de l'utilisateur du 2026-11-20).
 - **Travail à réaliser :** arbitrages de l'utilisateur du 2026-11-20 :

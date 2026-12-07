@@ -5,6 +5,7 @@
 - **Priorité :** Normale
 - **Dépendances :** TASK-011
 - **Dernière mise à jour :** 2026-11-20
+- **Tag :** Legacy
 - **Fichiers concernés :** `src/source/`, `src/model.rs`, `src/update.rs`, `src/db/`, `src/relic_view.rs`, `src/ui_bridge/`, `ui/app-window.slint`, `tests/`, docs 02, 04, 05, BACKLOG, ADR-002.
 - **Objectif :** un onglet « Reliques » où l'on choisit une Warframe (Gyre) et voit, pour chaque pièce, les reliques qui la donnent (« Lith Q3 Relic » → « Gyre Prime Blueprint ») avec la chance des quatre raffinements. Source : chapitre `relicRewards` des tables officielles de DE ([ADR-002](../adr/ADR-002-tables-de-pour-reliques.md)). Autorités : [04-REGLES-DROPS](../04-REGLES-DROPS.md), [05-DATA-SCHEMAS](../05-DATA-SCHEMAS.md).
 - **Travail à réaliser :** télécharger et mettre en cache la page DE avec l'import du wiki, lire son chapitre `relicRewards`, stocker reliques et récompenses (migration 3), requêtes Warframes et reliques d'une Warframe, onglet triable. Les autres onglets restent sur le wiki.

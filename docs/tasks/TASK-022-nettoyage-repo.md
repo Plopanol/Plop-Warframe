@@ -5,6 +5,7 @@
 - **Priorité :** Normale
 - **Dépendances :** TASK-021
 - **Dernière mise à jour :** 2026-11-22
+- **Tag :** Legacy
 - **Fichiers concernés :** `tools/Nettoyer-Repo.ps1`, `tools/Test-Nettoyer-Repo.ps1`, `.agents/skills/nettoyer-repo/SKILL.md`, `AGENTS.md`, conventions, version et changelog.
 - **Objectif :** exécuter le nettoyage demandé avec un outil adapté au projet, conformément à la première utilisation du skill `nettoyer-repo`.
 - **Travail à réaliser :** inventorier puis supprimer uniquement `target/` avec `-Execute`, proposer `-ConserverCacheRust`, vérifier les chemins, l'absence de fichiers suivis, de liens et de dépôts imbriqués ; adapter le skill local et le protéger de la synchronisation commune.

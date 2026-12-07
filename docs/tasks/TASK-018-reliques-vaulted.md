@@ -5,6 +5,7 @@
 - **Priorité :** Normale
 - **Dépendances :** TASK-017
 - **Dernière mise à jour :** 2026-11-20
+- **Tag :** Legacy
 - **Fichiers concernés :** `src/source/wfcd.rs`, `src/model.rs`, `src/update.rs`, `src/db/`, `src/relic_view.rs`, `ui/app-window.slint`, `tests/`, `Cargo.toml`, docs 01, 02, 04, 05, README, ADR-003.
 - **Objectif :** dans l'onglet Reliques, une colonne « Vaulted » (Oui : relique non disponible ; Non ; — : inconnu) tirée du champ `vaulted` de `@wfcd/items` (`Relics.json`), à côté de la colonne « En mission » conservée, chacune filtrable (Toutes, Oui, Non). Décision : [ADR-003](../adr/ADR-003-statut-vaulted-wfcd.md). Autorités : [04-REGLES-DROPS](../04-REGLES-DROPS.md), [05-DATA-SCHEMAS](../05-DATA-SCHEMAS.md).
 - **Travail à réaliser :** télécharger et mettre en cache `Relics.json` avec la mise à jour, en lire `vaulted` par relique, le stocker (migration 4), l'afficher. Arbitrages de l'utilisateur du 2026-11-20 : `vaulted = true` signifie non disponible, sans lien avec « En mission » ; les deux colonnes restent côte à côte, filtrables ; WFCD téléchargé à chaque mise à jour.

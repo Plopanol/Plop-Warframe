@@ -5,6 +5,7 @@
 - **Priorité :** Normale
 - **Dépendances :** TASK-019
 - **Dernière mise à jour :** 2026-11-22
+- **Tag :** Legacy
 - **Fichiers concernés :** `src/item_view.rs`, `src/ui_bridge/items.rs`, `ui/app-window.slint`, documentation produit.
 - **Objectif :** ouvrir dans le navigateur les URL affichées dans les détails des items, notamment `introduced.url`.
 - **Travail à réaliser :** détecter les valeurs HTTP/HTTPS dans tous les champs et leur traduction, les afficher comme liens, ouvrir le navigateur par défaut au clic, conserver le tri et signaler les erreurs récupérables.

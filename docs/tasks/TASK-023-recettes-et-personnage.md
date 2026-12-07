@@ -5,6 +5,7 @@
 - **Priorité :** Normale
 - **Dépendances :** TASK-019, TASK-020
 - **Dernière mise à jour :** 2026-11-22
+- **Tag :** Legacy
 - **Fichiers concernés :** `src/source/`, `src/model.rs`, `src/db/`, `src/ui_bridge/`, `ui/app-window.slint`, `tests/`, docs 01, 02, 04, 05.
 - **Objectif :** préparer une fabrication à partir du catalogue ou d'une recette manuelle, déplier ses sous-recettes et regrouper les besoins, puis chercher les spots compatibles avec le niveau maximal des ennemis et le type de mission.
 
