@@ -58,7 +58,7 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 - Un travail : `docs/tasks/TASK-XXX-description.md` ; une anomalie : `docs/bugs/BUG-XXX-description.md` ; une décision : `docs/adr/ADR-XXX-description.md` ; chacune avec sa ligne dans l'`INDEX.md` de son dossier. Identifiants à trois chiffres, séquentiels, jamais réutilisés ; ne renommer ni déplacer aucune fiche, parce que liens et historique Git en dépendent.
 - La fiche fait foi pour le statut ; l'index l'affiche et liste en tête les statuts autorisés, que `check_docs.mjs` contrôle.
 - `À valider` signifie implémenté, en attente de la validation décrite dans la fiche. `Terminée` et `Clos` exigent tous les critères satisfaits et une preuve datée dans la fiche ; `Corrigé à vérifier` n'est jamais `Clos`. Un défaut conservé passe à `Clos` avec un lien vers son entrée de `docs/DETTE.md`.
-- Priorité d'une TASK : Haute, Normale, Basse. Gravité d'un BUG : Bloquante, Majeure, Normale, Mineure.
+- Priorité d'une TASK : Haute, Normale, Basse. Modèle d'une TASK (ligne facultative) : Fort, Standard, Léger, niveaux de `orchestrer-tache`. Gravité d'un BUG : Bloquante, Majeure, Normale, Mineure.
 - Créer, démarrer, orchestrer et clôturer une tâche par les skills `creer-tache`, `demarrer-tache`, `orchestrer-tache` et `cloturer-tache`, qui confient identifiant, index, statuts, `Prochaine tâche`, version et `CHANGELOG.md` à `tools/commun/tache.mjs`, parce qu'une mise à jour à la main oublie un document dérivé. Aucun `JOURNAL.md` : la fiche et Git portent l'historique.
 
 ### Session de travail

@@ -2,7 +2,7 @@
 // Run from the project root: node tools/commun/tache.mjs <commande> [options]
 //
 //   status                                       État compact pour orienter une session (lecture seule).
-//   new "<titre>" [--etendue] [--a-cadrer] [--priorite Haute|Normale|Basse] [--dependances 3,5] [--phase "<texte>"]
+//   new "<titre>" [--etendue] [--a-cadrer] [--priorite Haute|Normale|Basse] [--modele Fort|Standard|Léger] [--dependances 3,5] [--phase "<texte>"]
 //                                                Crée la fiche depuis le gabarit du projet et met l'index à jour.
 //   start <id> [--sans-branche]                  Vérifie les préconditions, se place sur task/XXX-slug, passe En cours.
 //   lot <id> <numéro-ou-nom> <état>              Met à jour la cellule « État » d'un lot de la fiche.
@@ -33,6 +33,7 @@ import {
 const TASK = LAYOUTS.TASK;
 const INDEX = 'docs/tasks/INDEX.md';
 const PRIORITIES = ['Haute', 'Normale', 'Basse'];
+const MODEL_LEVELS = ['Fort', 'Standard', 'Léger'];
 const READY = ['En cours', 'À faire'];
 
 class Failure extends Error {
@@ -508,6 +509,12 @@ function cmdNew(root, profile, args) {
     priority = PRIORITIES.find(value => value.toLowerCase() === String(args.priorite).toLowerCase());
     if (!priority) throw new Failure('priorité « ' + args.priorite + ' » : Haute, Normale ou Basse', 2);
   }
+  let model = 'Standard';
+  if (args.modele !== undefined) {
+    const wanted = String(args.modele).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    model = MODEL_LEVELS.find(value => value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') === wanted);
+    if (!model) throw new Failure('modèle « ' + args.modele + ' » : Fort, Standard ou Léger', 2);
+  }
   const dependencies = args.dependances === undefined ? 'aucune'
     : String(args.dependances).split(/[\s,;]+/).filter(Boolean).map(value => label(parseId(value))).join(', ') || 'aucune';
   const templateRel = 'docs/tasks/TASK-XXX-' + (args.etendue ? 'etendue' : 'simple') + '.md';
@@ -527,6 +534,7 @@ function cmdNew(root, profile, args) {
   text = setField(text, 'Statut', args['a-cadrer'] ? 'À cadrer' : 'À faire');
   text = setField(text, 'Priorité', priority);
   text = setField(text, 'Dépendances', dependencies);
+  text = setField(text, 'Modèle', model, 'Dépendances');
   text = setField(text, 'Dernière mise à jour', today());
   if (args.phase !== undefined) text = setField(text, 'Phase', String(args.phase));
   else if (profile === 'leger') text = text.replace(/^[-*]\s*\*{0,2}Phase\b.*\n/m, '');
@@ -738,7 +746,7 @@ function cmdLeger(root, profile, args) {
 // --- Entry point -----------------------------------------------------------------------------------------
 const COMMANDS = {
   status: { run: cmdStatus, flags: [], values: [] },
-  new: { run: cmdNew, flags: ['etendue', 'a-cadrer'], values: ['priorite', 'dependances', 'phase'] },
+  new: { run: cmdNew, flags: ['etendue', 'a-cadrer'], values: ['priorite', 'modele', 'dependances', 'phase'] },
   start: { run: cmdStart, flags: ['sans-branche'], values: [], needsId: true },
   lot: { run: cmdLot, flags: [], values: [], needsId: true },
   next: { run: cmdNext, flags: ['write'], values: [] },

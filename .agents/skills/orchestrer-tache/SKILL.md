@@ -16,12 +16,14 @@ La session principale orchestre : elle lit la fiche et les rapports, décide, ti
 
 ## Dimensionner
 
-| Niveau | Lot typique | Agent Claude (modèle, effort) |
-|---|---|---|
-| Léger | Renommage, documentation, configuration, changement mécanique décrit ligne à ligne | `lot-leger` (haiku, low) |
-| Standard | Fonction ou écran bien spécifié, tests à écrire, correctif localisé | `lot-standard` (sonnet, medium) |
-| Fort | Architecture, règle métier complexe, migration, concurrence, diagnostic ouvert | `lot-fort` (opus, high) |
-| Exploration | Zone inconnue à cartographier avant d'écrire un brief | `explorateur` (haiku, low, lecture seule) |
+| Niveau | Lot typique | Agent Claude (modèle, effort) | Modèle Codex |
+|---|---|---|---|
+| Léger | Renommage, documentation, configuration, changement mécanique décrit ligne à ligne | `lot-leger` (haiku, low) | Luna |
+| Standard | Fonction ou écran bien spécifié, tests à écrire, correctif localisé | `lot-standard` (sonnet, medium) | Terra |
+| Fort | Architecture, règle métier complexe, migration, concurrence, diagnostic ouvert | `lot-fort` (opus, high) | Sol |
+| Exploration | Zone inconnue à cartographier avant d'écrire un brief | `explorateur` (haiku, low, lecture seule) | Luna, lecture seule |
+
+La ligne `Modèle` d'une fiche TASK (Fort, Standard ou Léger) reprend ces niveaux ; `creer-tache` la renseigne.
 
 (Claude uniquement) Lancer l'agent du niveau (`subagent_type`), jamais `general-purpose` : sa définition, recopiée dans `.claude/agents/`, fixe modèle, effort, outils et contrat (pas d'exploration, contrôles par `tache.mjs verif`, rapport borné), parce qu'un agent générique hérite du modèle de la session et explore à ses frais.
 

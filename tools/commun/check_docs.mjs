@@ -124,6 +124,8 @@ export function canonicalStatus(layout, value) {
   return replaced ? replaced[0] : value;
 }
 
+const MODEL_LEVELS = ['Fort', 'Standard', 'Léger'];
+
 // Fiches live in the folder or in any archives/ subfolder; XXX templates never match \d{3}.
 export function loadFiches(root, layout) {
   const pattern = new RegExp('^' + layout.prefix + '-(\\d{3})(?:-.*)?\\.md$');
@@ -139,6 +141,11 @@ export function loadFiches(root, layout) {
     else if (heading[1] !== nameId) problems.push(file + ' : identifiant du titre ' + layout.prefix + '-' + heading[1] + ' différent du nom du fichier');
     if (fiche.status === undefined) problems.push(file + ' : statut illisible');
     else if (!isAllowedStatus(layout, fiche.status)) problems.push(file + ' : statut « ' + fiche.status + ' » non autorisé');
+    if (layout.prefix === 'TASK') {
+      // Optional field: older fiches have none, but a present value must be a level of orchestrer-tache.
+      const level = field(text, 'Modèle');
+      if (level !== undefined && !MODEL_LEVELS.includes(normalizeStatus(level).split(' ')[0])) problems.push(file + ' : modèle « ' + normalizeStatus(level) + ' » non autorisé (Fort, Standard ou Léger)');
+    }
     fiches.push(fiche);
   }
   const seen = new Map();

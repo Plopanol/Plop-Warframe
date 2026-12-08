@@ -2,7 +2,7 @@
   "version": 1,
   "declaration": "socle v8 ; profil complet ; langages rust slint ; modules livrable stockage",
   "blocs": [
-    { "nom": "socle", "sha256": "2cfe48cddf6246effa91c95aa481c01e9c22af27fb619969d5ba5a5df6cd9788" },
+    { "nom": "socle", "sha256": "9b4974343bcbbc09b2231543d2187eae6e6f0abc4fbe55430a8ddc1454117460" },
     { "nom": "profil-complet", "sha256": "66da65f94e533f4dd1d69cd7562d4344b9c6642fced8a3366a6c85fc4fbe9641" },
     { "nom": "langage-rust", "sha256": "3f5ad8728d574ba5da7924cccb6d1a62183b558d9b07f617787f7d33c3ceeff6" },
     { "nom": "langage-slint", "sha256": "e7b381a6bd155dbdb0acdb6c6421a0f4a6394de3a8b36896b2e67d7b9996244a" },
@@ -13,13 +13,13 @@
     { "chemin": ".agents/skills/capitaliser-lecon/SKILL.md", "sha256": "cfa1156744cf972d39bf593be10ce444355acd3a778a47496dd79524f62b5a14" },
     { "chemin": ".agents/skills/cloturer-tache/SKILL.md", "sha256": "c66630e92a26a834fdef967166d859cefe75f8e69cf1f094f07f9a66633770ba" },
     { "chemin": ".agents/skills/commitologie-legere/SKILL.md", "sha256": "611613adf45fa633952674f4e6b793a1c005695b2693cdf273d01d50feead8a4" },
-    { "chemin": ".agents/skills/creer-tache/SKILL.md", "sha256": "6be0956c201316eec6b545a7435a1cbc14b543887e790bc20d414762d3bb3dea" },
+    { "chemin": ".agents/skills/creer-tache/SKILL.md", "sha256": "5f5995d1d3d17508ac109ace27865c144db01f525521253c1fecfa4a184bbee0" },
     { "chemin": ".agents/skills/demarrer-tache/SKILL.md", "sha256": "3ffea6f0be8707863129df16fc9200e77ec58a6635052a64dcf0d163effd401e" },
     { "chemin": ".agents/skills/generer-livrable/SKILL.md", "sha256": "1aa4e3d18fadef6b58299f2deb9e07247cc11e5859236698495fec3833c4eb94" },
     { "chemin": ".agents/skills/maintenir-docs/SKILL.md", "sha256": "2184bdc14f88c303fc583024a044b38f951f1c8c3ec77fb4a44cfa919eeab6ab" },
     { "chemin": ".agents/skills/nettoyer-repo/SKILL.md", "sha256": "2a2146895103aec0e0fd11efadf37c1c5bc982c7cd4d10c63a8db2837d4a5600" },
     { "chemin": ".agents/skills/nouvelle-adr/SKILL.md", "sha256": "3536d5f68bf86f063c7ddc0a18b8c75abaf37e9c571ded47c25d110e6aa3e49c" },
-    { "chemin": ".agents/skills/orchestrer-tache/SKILL.md", "sha256": "80e21e66f27353b43b1acfbf7224b20e0c42cb2baea2d52a4a671006e521daad" },
+    { "chemin": ".agents/skills/orchestrer-tache/SKILL.md", "sha256": "55d4c3de5418a840ca4d37349b0a9e5f69659e10daffed2f0a208fd738ff389c" },
     { "chemin": ".agents/skills/signaler-bug/SKILL.md", "sha256": "97a919672b232d9ab90bd07b4c757a607dbea4c1a40b4040546d4e8b1c8d0e01" },
     { "chemin": ".claude/agents/explorateur.md", "sha256": "7c104a37186134da4fee4bdf8dbbcd6e5bba253f287ce9204a9632c7b1f1acd4" },
     { "chemin": ".claude/agents/lot-fort.md", "sha256": "14c86e8442c8fa59af158f5526d044225c55efe30dd885e96e984bd2b5964bbd" },
@@ -52,12 +52,12 @@
     { "chemin": "tools/commun/Test-Liens.ps1", "sha256": "b43c4e5878f85d63c80798e3e49e1b78b4e19f8d8643a563f20728b1eba3fbf9" },
     { "chemin": "tools/commun/Test-Publication.ps1", "sha256": "2a5927c525d45a3644951e71031443a0dbb4eee5f21ab4f2b95a5e8a806b3bd7" },
     { "chemin": "tools/commun/Verify-Livrable.ps1", "sha256": "87f3a2dce28dbeedeef9fb60a6cab3b140a338fd162891737bf5e3d597d64ec3" },
-    { "chemin": "tools/commun/check_docs.mjs", "sha256": "029c4eb1abee479ee6450836e28b8cbe28dc8930dd29e620551482cdcfa552f7" },
+    { "chemin": "tools/commun/check_docs.mjs", "sha256": "27195f6e8d51c134667d96d587595403085de7c3de8d6f20670a60c9feabde83" },
     { "chemin": "tools/commun/check_roadmap.mjs", "sha256": "a3760ee1ce39d1003c2d19a531563a6858bebdd0b864dea313858de1a3085fe0" },
     { "chemin": "tools/commun/generate_gradle_notices.mjs", "sha256": "35b53c6712a2e468f1f3604311e656205fec2dfaa5def0494473014892f978ec" },
     { "chemin": "tools/commun/generate_notices.mjs", "sha256": "453a55cbd421b957a5879ce9ed3d0d8463036096b5af1fef5871b8ec1628e0c0" },
     { "chemin": "tools/commun/licences/Apache-2.0.txt", "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30" },
     { "chemin": "tools/commun/licences/androidx.datastore/datastore-preferences-external-protobuf.txt", "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d" },
-    { "chemin": "tools/commun/tache.mjs", "sha256": "8c8e3a1154d665661a2b440d1b6a604bb7ca89178e2f1bd74ee985cc55a272cc" }
+    { "chemin": "tools/commun/tache.mjs", "sha256": "79e693757239dd3b7198a5f8be809980d17051c0b6d6804100504a39807e39f9" }
   ]
 }
