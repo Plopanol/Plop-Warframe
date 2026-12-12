@@ -69,6 +69,7 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 - Séparer contrôles réussis, échoués et non exécutés ; ne jamais déclarer terminé ce qui reste à valider.
 - Valider manuellement ce qui touche un écran ou un comportement visible : construire, puis demander le test à l'utilisateur en listant écrans, actions et résultats attendus, parce que les tests d'UI automatisés sont fragiles.
 - Déléguer à des sous-agents uniquement selon le skill `orchestrer-tache`, donc jamais en Micro ou Standard, parce qu'un sous-agent repart à froid et que son brief et son exploration coûtent plus qu'un petit travail.
+- Lancer une tâche dont la fiche porte `XERJ : oui` par `tools/commun/Xerj-Agent.ps1`, le tag étant posé par le skill `xerj`, parce qu'un MCP ne se charge pas en cours de session et que XERJ alourdit chaque tour s'il n'aide pas la tâche.
 - Une demande ou une tâche par session, puis `/clear` (Claude) ou une nouvelle session (Codex), parce que chaque appel relit tout le contexte accumulé.
 - Lancer les contrôles par `node tools/commun/tache.mjs verif [--complet]`, qui journalise dans `.verif/` et n'affiche qu'un résumé ou la fin d'un échec, plutôt que la commande brute, parce qu'une sortie de build reste dans le contexte et se relit à chaque appel.
 
@@ -99,6 +100,8 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 - Justifier toute nouvelle dépendance (besoin, licence, maintenance) dans le commit ou l'ADR ; versionner le verrou ; épingler la version exacte des frameworks UI ; aucune dépendance pour une étape future, parce que chaque dépendance est une dette.
 
 ### Environnement et contrôles
+
+- Fournir `tools/lancer-dev.ps1` adapté au projet pour construire et lancer son environnement de développement, parce qu’un point d’entrée commun permet son lancement depuis les outils.
 
 - Tous les projets sont sous Windows : scripts en PowerShell 7 (`pwsh`), outils documentaires communs en Node (`.mjs`), prérequis.
 - Ranger les outils du projet dans `tools/` ; les outils communs sont dans `tools/commun/`, appelés par ce chemin relatif, jamais par chemin absolu, parce que le hook pre-commit et le bac à sable de Codex doivent pouvoir les lancer.

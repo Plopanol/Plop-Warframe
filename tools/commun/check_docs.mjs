@@ -145,6 +145,9 @@ export function loadFiches(root, layout) {
       // Optional field: older fiches have none, but a present value must be a level of orchestrer-tache.
       const level = field(text, 'Modèle');
       if (level !== undefined && !MODEL_LEVELS.includes(normalizeStatus(level).split(' ')[0])) problems.push(file + ' : modèle « ' + normalizeStatus(level) + ' » non autorisé (Fort, Standard ou Léger)');
+      // Optional tag read by Xerj-Agent.ps1: only the first word counts, the rest is the reason.
+      const xerj = field(text, 'XERJ');
+      if (xerj !== undefined && !['oui', 'non'].includes(normalizeStatus(xerj).split(' ')[0].toLowerCase())) problems.push(file + ' : XERJ « ' + normalizeStatus(xerj) + ' » non autorisé (oui ou non)');
     }
     fiches.push(fiche);
   }

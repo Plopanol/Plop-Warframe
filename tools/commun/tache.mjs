@@ -2,8 +2,9 @@
 // Run from the project root: node tools/commun/tache.mjs <commande> [options]
 //
 //   status                                       État compact pour orienter une session (lecture seule).
-//   new "<titre>" [--etendue] [--a-cadrer] [--priorite Haute|Normale|Basse] [--modele Fort|Standard|Léger] [--dependances 3,5] [--phase "<texte>"]
+//   new "<titre>" [--etendue] [--a-cadrer] [--priorite Haute|Normale|Basse] [--modele Fort|Standard|Léger] [--xerj oui|non] [--dependances 3,5] [--phase "<texte>"]
 //                                                Crée la fiche depuis le gabarit du projet et met l'index à jour.
+//   xerj <id> oui|non [raison]                   Pose le tag XERJ de la fiche (oui : le lanceur charge XERJ pour cette tâche).
 //   start <id> [--sans-branche]                  Vérifie les préconditions, se place sur task/XXX-slug, passe En cours.
 //   lot <id> <numéro-ou-nom> <état>              Met à jour la cellule « État » d'un lot de la fiche.
 //   next [--write]                               Calcule la Prochaine tâche ; --write l'écrit et la contrôle.
@@ -34,6 +35,7 @@ const TASK = LAYOUTS.TASK;
 const INDEX = 'docs/tasks/INDEX.md';
 const PRIORITIES = ['Haute', 'Normale', 'Basse'];
 const MODEL_LEVELS = ['Fort', 'Standard', 'Léger'];
+const XERJ_TAGS = ['oui', 'non'];
 const READY = ['En cours', 'À faire'];
 
 class Failure extends Error {
@@ -515,6 +517,8 @@ function cmdNew(root, profile, args) {
     model = MODEL_LEVELS.find(value => value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') === wanted);
     if (!model) throw new Failure('modèle « ' + args.modele + ' » : Fort, Standard ou Léger', 2);
   }
+  const xerj = args.xerj === undefined ? 'non' : String(args.xerj).toLowerCase();
+  if (!XERJ_TAGS.includes(xerj)) throw new Failure('xerj « ' + args.xerj + ' » : oui ou non', 2);
   const dependencies = args.dependances === undefined ? 'aucune'
     : String(args.dependances).split(/[\s,;]+/).filter(Boolean).map(value => label(parseId(value))).join(', ') || 'aucune';
   const templateRel = 'docs/tasks/TASK-XXX-' + (args.etendue ? 'etendue' : 'simple') + '.md';
@@ -535,6 +539,7 @@ function cmdNew(root, profile, args) {
   text = setField(text, 'Priorité', priority);
   text = setField(text, 'Dépendances', dependencies);
   text = setField(text, 'Modèle', model, 'Dépendances');
+  text = setField(text, 'XERJ', xerj, 'Modèle');
   text = setField(text, 'Dernière mise à jour', today());
   if (args.phase !== undefined) text = setField(text, 'Phase', String(args.phase));
   else if (profile === 'leger') text = text.replace(/^[-*]\s*\*{0,2}Phase\b.*\n/m, '');
@@ -605,6 +610,17 @@ function cmdLot(root, profile, args) {
   const text = setLotState(file.text, lot, state.join(' '));
   if (text !== file.text) writeText(root, task.file, file, text);
   console.log(label(task.id) + ' : lot « ' + lot + ' » → ' + state.join(' '));
+  return 0;
+}
+
+function cmdXerj(root, profile, args) {
+  const [rawId, tag, ...reason] = args.positional;
+  const value = String(tag ?? '').toLowerCase();
+  if (!XERJ_TAGS.includes(value)) throw new Failure('usage : xerj <id> oui|non [raison]', 2);
+  const task = findTask(root, parseId(rawId));
+  const text = reason.length > 0 ? value + ' — ' + reason.join(' ') : value;
+  updateFiche(root, task, { XERJ: text });
+  console.log(label(task.id) + ' : XERJ ' + text);
   return 0;
 }
 
@@ -746,9 +762,10 @@ function cmdLeger(root, profile, args) {
 // --- Entry point -----------------------------------------------------------------------------------------
 const COMMANDS = {
   status: { run: cmdStatus, flags: [], values: [] },
-  new: { run: cmdNew, flags: ['etendue', 'a-cadrer'], values: ['priorite', 'modele', 'dependances', 'phase'] },
+  new: { run: cmdNew, flags: ['etendue', 'a-cadrer'], values: ['priorite', 'modele', 'xerj', 'dependances', 'phase'] },
   start: { run: cmdStart, flags: ['sans-branche'], values: [], needsId: true },
   lot: { run: cmdLot, flags: [], values: [], needsId: true },
+  xerj: { run: cmdXerj, flags: [], values: [], needsId: true },
   next: { run: cmdNext, flags: ['write'], values: [] },
   finish: { run: cmdFinish, flags: ['sans-version', 'a-valider'], values: [], needsId: true },
   verif: { run: cmdVerif, flags: ['complet'], values: [] },
@@ -775,7 +792,7 @@ export function main(argv, root = process.cwd()) {
   const [command, ...rest] = argv;
   const spec = COMMANDS[command];
   if (!spec) {
-    console.error((command ? 'Commande inconnue : ' + command + '\n' : '') + 'Usage : node ' + scriptPath() + ' status | new "<titre>" | start <id> | lot <id> <lot> <état> | next [--write] | finish <id> | verif [--complet] | leger "<type(portée): sujet>"  (depuis la racine du projet)');
+    console.error((command ? 'Commande inconnue : ' + command + '\n' : '') + 'Usage : node ' + scriptPath() + ' status | new "<titre>" | start <id> | lot <id> <lot> <état> | xerj <id> oui|non [raison] | next [--write] | finish <id> | verif [--complet] | leger "<type(portée): sujet>"  (depuis la racine du projet)');
     return 2;
   }
   try {

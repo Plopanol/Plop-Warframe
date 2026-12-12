@@ -9,7 +9,7 @@ Lire la vérification rapide et le contrôle complet dans `## Commandes et contr
 
 0. Vérifier que la demande relève du niveau Lourd du tri du socle ou nomme une TASK ; une demande Micro ou Standard passe par `commitologie-legere`, parce que démarrer une tâche coûte plus que le petit travail lui-même.
 1. `node tools/commun/tache.mjs status`, sauf si sa sortie est déjà dans le contexte (hook de démarrage de Claude) : branche, changements non commités, branches `task/` et `bug/` non fusionnées, tâches actives, Prochaine tâche, questions ouvertes. Préserver les changements qui ne viennent pas de l'agent. S'il y a une branche non fusionnée, demander à l'utilisateur s'il faut la fusionner, la reprendre ou partir de la branche principale, et attendre sa réponse (une phrase de reprise qui nomme la branche vaut réponse).
-2. Identifier la tâche : celle demandée, sinon la Prochaine tâche affichée. Lire sa fiche.
+2. Identifier la tâche : celle demandée, sinon la Prochaine tâche affichée. Lire sa fiche. Si elle porte `XERJ : oui` et que les outils `xerj_*` ne sont pas dans la session, appliquer le skill `xerj` (section « Si les outils manquent »), parce qu'un MCP ne se charge pas en cours de session.
 3. Lire `docs/PROJECT-MEMORY.md`, puis seulement la route concernée et les ADR, BUG et questions liés à la fiche, parce que charger toute la documentation coûte sans éclairer.
 4. Si la tâche touche la toolchain, le build, le langage, le livrable ou l'outillage agent : `node ../_memoire/outils/index.mjs --cherche <mots>` et lire seulement les fiches retournées.
 5. Vérifier qu'aucune question de `docs/QUESTIONS.md` ne bloque la tâche ; sinon s'arrêter et rendre compte, parce qu'une décision implicite se découvre trop tard.
