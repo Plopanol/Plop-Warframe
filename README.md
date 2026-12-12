@@ -4,6 +4,10 @@ Application de bureau qui répond à la question « où farmer cet objet ? » da
 
 Interface en français ; Windows (Linux prévu). Détail du produit : [docs/01-PRODUIT.md](docs/01-PRODUIT.md).
 
+## Projet
+
+- Finalité : Application de bureau qui importe les tables de drop du wiki officiel de Warframe dans une base SQLite locale et indique les nœuds au meilleur taux de drop pour des objets choisis. Rust et Slint ; Windows.
+
 ## Fonctionnalités
 
 - **Données** : import des modules Lua du wiki (`Module:DropTables/data`, `Module:Missions/data`, `Module:Enemies/data/<faction>`, `Module:Blueprints/data`), réimport depuis le cache sans réseau, historique des imports.

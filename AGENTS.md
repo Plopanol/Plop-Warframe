@@ -174,7 +174,6 @@ Pour un projet à plusieurs phases, couches ou domaines.
 
 ## Projet
 
-- Finalité : application de bureau qui importe les tables de drop de Warframe depuis le wiki officiel dans une base SQLite locale et indique, pour un type de mission et des objets choisis, les nœuds au meilleur taux de drop ; voir docs/01-PRODUIT.md.
 - Stack et cibles : Rust (édition 2024, crate binaire unique), Slint, rusqlite (`bundled`), mlua (Lua 5.4 embarqué), reqwest ; Windows et Linux ; voir docs/02-ARCHITECTURE.md.
 - Version : `Cargo.toml`.
 - Agent principal : Claude ; l'autre agent seulement en relecture ou en secours ([ADR-031](../_modele-projet/docs/adr/ADR-031-un-agent-principal-par-projet.md)).
