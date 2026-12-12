@@ -44,6 +44,7 @@
       "PowerShell(node ../_memoire/outils/index.mjs --cherche:*)",
       "Bash(node tools/commun/tache.mjs verif)",
       "Bash(node tools/commun/tache.mjs verif --complet)",
+      "Bash(node tools/commun/tache.mjs tokens:*)",
       "Bash(node tool/commun/tache.mjs verif)",
       "Bash(node tool/commun/tache.mjs verif --complet)",
       "PowerShell(node tools/commun/tache.mjs verif)",

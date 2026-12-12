@@ -11,6 +11,8 @@
 //   finish <id> [--sans-version] [--a-valider]   Passe Terminée (ou À valider), met à jour index et Prochaine
 //                                                tâche, incrémente le correctif et complète CHANGELOG.md, où
 //                                                les entrées « Non publié » rejoignent la nouvelle version.
+//   tokens <id> [--ecrire]                       Tokens consommés par la tâche (total, session principale, lots, modèles),
+//                                                lus dans les transcripts Claude ; --ecrire les consigne dans la fiche.
 //   verif [--complet]                            Lance la vérification rapide (ou le contrôle complet) déclarée
 //                                                dans AGENTS.md ; sortie dans .verif/, une ligne affichée.
 //   leger "<type(portée): sujet>" [--fichiers a,b] [--changelog "<texte>"] [--sans-verif] [--livrable]
@@ -30,6 +32,7 @@ import {
   LAYOUTS, NO_NEXT_TASK, checkNextTask, exists, field, fixRegister, loadFiches, maskLines, nextTaskLocation,
   normalizeStatus, parseRows, readProfile, readText, writeText,
 } from './check_docs.mjs';
+import { collectTaskTokens, renderSection, upsertSection } from './tokens-tache.mjs';
 
 const TASK = LAYOUTS.TASK;
 const INDEX = 'docs/tasks/INDEX.md';
@@ -681,6 +684,25 @@ function cmdFinish(root, profile, args) {
   return toValidate || errors.length > 0 ? 1 : 0;
 }
 
+function cmdTokens(root, profile, args) {
+  const id = parseId(args.positional[0]);
+  const task = findTask(root, id);
+  const data = collectTaskTokens(root, id);
+  const section = renderSection(data, today());
+  if (!section) {
+    console.log(label(id) + ' : aucun transcript Claude Code sur la branche task/' + id + '-… (' + (data.found ? 'aucun appel trouvé' : 'dossier de transcripts absent') + '). Tâche menée avec Codex ou hors branche : consigner « non mesuré ».');
+    return 1;
+  }
+  console.log(section);
+  if (args.ecrire) {
+    const file = readText(root, task.file);
+    const text = upsertSection(file.text, section);
+    if (text !== file.text) writeText(root, task.file, file, text);
+    console.log('Consigné dans ' + task.file + ' (## Consommation de tokens).');
+  }
+  return 0;
+}
+
 function cmdVerif(root, profile, args) {
   const check = quickCheck(root, Boolean(args.complet));
   console.log(check.lines.join('\n'));
@@ -768,6 +790,7 @@ const COMMANDS = {
   xerj: { run: cmdXerj, flags: [], values: [], needsId: true },
   next: { run: cmdNext, flags: ['write'], values: [] },
   finish: { run: cmdFinish, flags: ['sans-version', 'a-valider'], values: [], needsId: true },
+  tokens: { run: cmdTokens, flags: ['ecrire'], values: [], needsId: true },
   verif: { run: cmdVerif, flags: ['complet'], values: [] },
   leger: { run: cmdLeger, flags: ['sans-verif', 'livrable'], values: ['fichiers', 'changelog'] },
 };
@@ -792,7 +815,7 @@ export function main(argv, root = process.cwd()) {
   const [command, ...rest] = argv;
   const spec = COMMANDS[command];
   if (!spec) {
-    console.error((command ? 'Commande inconnue : ' + command + '\n' : '') + 'Usage : node ' + scriptPath() + ' status | new "<titre>" | start <id> | lot <id> <lot> <état> | xerj <id> oui|non [raison] | next [--write] | finish <id> | verif [--complet] | leger "<type(portée): sujet>"  (depuis la racine du projet)');
+    console.error((command ? 'Commande inconnue : ' + command + '\n' : '') + 'Usage : node ' + scriptPath() + ' status | new "<titre>" | start <id> | lot <id> <lot> <état> | xerj <id> oui|non [raison] | next [--write] | finish <id> | tokens <id> [--ecrire] | verif [--complet] | leger "<type(portée): sujet>"  (depuis la racine du projet)');
     return 2;
   }
   try {

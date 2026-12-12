@@ -2,7 +2,7 @@
   "version": 1,
   "declaration": "socle v8 ; profil complet ; langages rust slint ; modules livrable stockage",
   "blocs": [
-    { "nom": "socle", "sha256": "4609ab1be20a421c51067667d03b35b4bded514d3a197263a6c50e1f796efbe3" },
+    { "nom": "socle", "sha256": "fcc4e8e1be21bfb2d0bc2a336b662a94bd774546d8a84e499e8a2b584c8df4f0" },
     { "nom": "profil-complet", "sha256": "66da65f94e533f4dd1d69cd7562d4344b9c6642fced8a3366a6c85fc4fbe9641" },
     { "nom": "langage-rust", "sha256": "3f5ad8728d574ba5da7924cccb6d1a62183b558d9b07f617787f7d33c3ceeff6" },
     { "nom": "langage-slint", "sha256": "e7b381a6bd155dbdb0acdb6c6421a0f4a6394de3a8b36896b2e67d7b9996244a" },
@@ -11,7 +11,7 @@
   ],
   "fichiers": [
     { "chemin": ".agents/skills/capitaliser-lecon/SKILL.md", "sha256": "cfa1156744cf972d39bf593be10ce444355acd3a778a47496dd79524f62b5a14" },
-    { "chemin": ".agents/skills/cloturer-tache/SKILL.md", "sha256": "c66630e92a26a834fdef967166d859cefe75f8e69cf1f094f07f9a66633770ba" },
+    { "chemin": ".agents/skills/cloturer-tache/SKILL.md", "sha256": "ae4984a70462b6a324eacc46fb8894a48308873f661af2369a1980a9d37db674" },
     { "chemin": ".agents/skills/commitologie-legere/SKILL.md", "sha256": "611613adf45fa633952674f4e6b793a1c005695b2693cdf273d01d50feead8a4" },
     { "chemin": ".agents/skills/creer-tache/SKILL.md", "sha256": "e5c0dc3e21e2b798b61794803d96c890d07a530c7eacbce554a68d011bec996a" },
     { "chemin": ".agents/skills/demarrer-tache/SKILL.md", "sha256": "d0fe767675644dac4e3af36b31595000548cf259d3c14e66899c565d4c9f772e" },
@@ -26,7 +26,7 @@
     { "chemin": ".claude/agents/lot-fort.md", "sha256": "14c86e8442c8fa59af158f5526d044225c55efe30dd885e96e984bd2b5964bbd" },
     { "chemin": ".claude/agents/lot-leger.md", "sha256": "b62c8cb31e3ab30b15a13d55275a96dce7a0a15b0e40a1c864cefc1ea66c6395" },
     { "chemin": ".claude/agents/lot-standard.md", "sha256": "fe23c19cc3f1cf9449fd91bd1e092d1e0cbac70fd7fd36e0698e4db882bc1498" },
-    { "chemin": ".claude/settings.json", "sha256": "3e004a9a02b4a948e6341b68d1facfd9a5cb0f2068690b874c74d428d91b8bd8" },
+    { "chemin": ".claude/settings.json", "sha256": "5ff457a5e15f1ccfabafd7e4acbd53159b34c4fd22a1a31fd864c95980d98b43" },
     { "chemin": ".claude/skills/capitaliser-lecon/SKILL.md", "sha256": "6ce209813272ef84fe63911ae2e0b51b79a1e18295d758884cd4e90826c571c4" },
     { "chemin": ".claude/skills/cloturer-tache/SKILL.md", "sha256": "a33f9d52892e34480ddbd477fa7adf0f49c94d92a651ce45b73b3d14021537c3" },
     { "chemin": ".claude/skills/commitologie-legere/SKILL.md", "sha256": "af07a3388c86a687e42a55cf085eeaca3a7bc256ad22803d560eba0f0837f002" },
@@ -63,6 +63,7 @@
     { "chemin": "tools/commun/generate_notices.mjs", "sha256": "453a55cbd421b957a5879ce9ed3d0d8463036096b5af1fef5871b8ec1628e0c0" },
     { "chemin": "tools/commun/licences/Apache-2.0.txt", "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30" },
     { "chemin": "tools/commun/licences/androidx.datastore/datastore-preferences-external-protobuf.txt", "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d" },
-    { "chemin": "tools/commun/tache.mjs", "sha256": "23e19ed4768f10822777b85b5eee03c6f2386b0a9701623fd4bb985ce055229b" }
+    { "chemin": "tools/commun/tache.mjs", "sha256": "bf79d52f16ce12aa3eaad24b85ceba99b23e207c023e76465733ef962c2cd81a" },
+    { "chemin": "tools/commun/tokens-tache.mjs", "sha256": "84b9b45293b9d41c8064d7969fb5f0aa22b0ce21c06230b4916a258cadcfd4d3" }
   ]
 }
