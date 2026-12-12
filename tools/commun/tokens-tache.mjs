@@ -1,9 +1,9 @@
-// Tokens consommés par une tâche, lus dans les transcripts Claude Code (~/.claude/projects/<projet>/).
+// Tokens consommés par une tâche, lus dans les transcripts Claude Code et Codex.
 // Appelé par `tache.mjs tokens <id> [--ecrire]`. Node built-ins only.
 //
 // Attribution : chaque message d'assistant porte la branche Git courante ; ceux de `task/NNN-…` sont à la tâche NNN.
 // Les sous-agents (<session>/subagents/*.jsonl) sont rattachés au lot lu dans leur description (« lot 3 … »).
-// Limites : Codex n'est pas lu (transcripts d'un autre format) ; les appels faits hors branche de tâche (démarrage
+// Limites : Codex ne conserve que la branche initiale ; les appels faits hors branche de tâche (démarrage
 // avant la création de la branche, fusion après clôture) et les derniers appels de la session en cours ne sont pas comptés.
 
 import fs from 'node:fs';
@@ -55,10 +55,59 @@ export function branchTaskId(branch) {
   return match ? match[1].padStart(3, '0') : null;
 }
 
+// Codex compte les entrées en cache dans input_tokens : ne pas les additionner deux fois.
+export function codexUsage(usage) {
+  const cached = usage.cached_input_tokens ?? 0;
+  return { input: Math.max(0, (usage.input_tokens ?? 0) - cached), created: 0, read: cached, output: usage.output_tokens ?? 0 };
+}
+
+function collectCodex(root, id, home, result) {
+  const roots = [path.join(home, '.codex', 'sessions'), path.join(home, '.codex', 'archived_sessions')];
+  const walk = dir => {
+    if (!fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) { walk(file); continue; }
+      if (!entry.isFile() || !entry.name.endsWith('.jsonl')) continue;
+      let rows;
+      try { rows = readJsonl(file); } catch { continue; }
+      const meta = rows.find(row => row.type === 'session_meta')?.payload;
+      if (!meta || path.resolve(meta.cwd ?? '') !== path.resolve(root) || branchTaskId(meta.git?.branch) !== id) continue;
+      let previous = null, model = 'Codex (modèle inconnu)', calls = 0;
+      for (const row of rows) {
+        if (row.type === 'turn_context' && row.payload?.model) model = row.payload.model;
+        if (row.type !== 'event_msg' || row.payload?.type !== 'token_count') continue;
+        const current = row.payload.info?.total_token_usage;
+        if (!current) continue;
+        const before = previous ?? {};
+        const delta = {};
+        for (const key of ['input_tokens', 'cached_input_tokens', 'output_tokens']) delta[key] = (current[key] ?? 0) - (before[key] ?? 0);
+        previous = current;
+        if (Object.values(delta).some(value => value < 0)) continue;
+        if (!delta.input_tokens && !delta.output_tokens) continue;
+        const usage = codexUsage(delta);
+        const addCodex = bucket => { bucket.calls++; for (const key of ['input', 'created', 'read', 'output']) bucket[key] += usage[key]; };
+        addCodex(result.all);
+        const bucket = meta.parent_thread_id ? 'Sous-agents Codex (lot inconnu)' : null;
+        if (bucket) {
+          if (!result.lots.has(bucket)) result.lots.set(bucket, empty());
+          addCodex(result.lots.get(bucket));
+        } else addCodex(result.main);
+        if (!result.models.has(model)) result.models.set(model, empty());
+        addCodex(result.models.get(model));
+        calls++;
+      }
+      if (calls) { result.found = true; result.codex = true; result.sessions.add(meta.id ?? file); }
+    }
+  };
+  for (const dir of roots) walk(dir);
+}
+
 export function collectTaskTokens(root, id, home = os.homedir()) {
   const dir = path.join(home, '.claude', 'projects', projectSlug(root));
   const result = { id, all: empty(), main: empty(), lots: new Map(), models: new Map(), sessions: new Set(), found: fs.existsSync(dir) };
-  if (!result.found) return result;
+  collectCodex(root, id, home, result);
+  if (!fs.existsSync(dir)) return result;
   const take = (file, session, lot) => {
     for (const request of requests(file)) {
       if (branchTaskId(request.branch) !== id) continue;
@@ -101,18 +150,19 @@ export function renderSection(data, date) {
   const lines = [
     '## ' + SECTION,
     '',
-    'Mesure du ' + date + ', lue dans les transcripts Claude Code de la branche `task/' + data.id + '-…` (`node tools/commun/tache.mjs tokens ' + data.id + ' --ecrire`). Hors Codex, hors appels faits en dehors de la branche de la tâche. Les tokens relus du cache dominent et coûtent environ dix fois moins que les autres : comparer deux tâches par ce total n\'a de sens qu\'à taille et modèle comparables.',
+    ...(data.codex ? ['Codex : sessions ouvertes dans le projet sur la branche de tâche, d’après les métadonnées initiales. Un changement de branche en cours de session ne peut pas être détecté ; les sessions ouvertes ailleurs sont exclues. Les sous-agents sont inclus lorsque leurs métadonnées correspondent, sans ventilation par lot. Les derniers appels peuvent manquer.', ''] : []),
+    'Mesure du ' + date + ', lue dans les transcripts disponibles pour la branche `task/' + data.id + '-…` (`node tools/commun/tache.mjs tokens ' + data.id + ' --ecrire`). Pour Claude, hors appels faits en dehors de la branche de la tâche. Les tokens relus du cache dominent et coûtent environ dix fois moins que les autres : comparer deux tâches par ce total n\'a de sens qu\'à taille et modèle comparables.',
     '',
-    '**Total : ' + millions(total(data.all)) + ' tokens**, ' + data.all.calls + ' appels API, ' + data.sessions.size + ' session(s) ; sortie du modèle ' + millions(data.all.output) + ', cache écrit ' + millions(data.all.created) + ', cache relu ' + millions(data.all.read) + '.',
+    '**Total : ' + millions(total(data.all)) + ' tokens**, ' + data.all.calls + ' relevés de consommation, ' + data.sessions.size + ' session(s) ; sortie du modèle ' + millions(data.all.output) + ', cache écrit ' + millions(data.all.created) + ', cache relu ' + millions(data.all.read) + '.',
     '',
-    '| Poste | Appels | Tokens | Part |',
+    '| Poste | Relevés | Tokens | Part |',
     '|---|---|---|---|',
   ];
   const share = bucket => Math.round(100 * total(bucket) / total(data.all)) + ' %';
   lines.push('| Session principale (orchestration, clôture) | ' + data.main.calls + ' | ' + millions(total(data.main)) + ' | ' + share(data.main) + ' |');
   for (const lot of [...data.lots.keys()].sort(natural)) {
     const bucket = data.lots.get(lot);
-    lines.push('| ' + lot + ' (sous-agents) | ' + bucket.calls + ' | ' + millions(total(bucket)) + ' | ' + share(bucket) + ' |');
+    lines.push('| ' + lot + (lot.startsWith('Lot ') ? ' (sous-agents)' : '') + ' | ' + bucket.calls + ' | ' + millions(total(bucket)) + ' | ' + share(bucket) + ' |');
   }
   lines.push('', 'Par modèle : ' + [...data.models].sort((a, b) => total(b[1]) - total(a[1])).map(([name, bucket]) => name + ' ' + millions(total(bucket)) + ' (' + share(bucket) + ')').join(', ') + '.');
   return lines.join('\n') + '\n';

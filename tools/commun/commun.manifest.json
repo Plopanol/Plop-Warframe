@@ -2,7 +2,7 @@
   "version": 1,
   "declaration": "socle v8 ; profil complet ; langages rust slint ; modules livrable stockage",
   "blocs": [
-    { "nom": "socle", "sha256": "fcc4e8e1be21bfb2d0bc2a336b662a94bd774546d8a84e499e8a2b584c8df4f0" },
+    { "nom": "socle", "sha256": "ccc74a3b62034ff16a928efd2e3955023ec953146394afc3bce1184e472a6b5b" },
     { "nom": "profil-complet", "sha256": "66da65f94e533f4dd1d69cd7562d4344b9c6642fced8a3366a6c85fc4fbe9641" },
     { "nom": "langage-rust", "sha256": "3f5ad8728d574ba5da7924cccb6d1a62183b558d9b07f617787f7d33c3ceeff6" },
     { "nom": "langage-slint", "sha256": "e7b381a6bd155dbdb0acdb6c6421a0f4a6394de3a8b36896b2e67d7b9996244a" },
@@ -11,7 +11,7 @@
   ],
   "fichiers": [
     { "chemin": ".agents/skills/capitaliser-lecon/SKILL.md", "sha256": "cfa1156744cf972d39bf593be10ce444355acd3a778a47496dd79524f62b5a14" },
-    { "chemin": ".agents/skills/cloturer-tache/SKILL.md", "sha256": "ae4984a70462b6a324eacc46fb8894a48308873f661af2369a1980a9d37db674" },
+    { "chemin": ".agents/skills/cloturer-tache/SKILL.md", "sha256": "a1e7f472c8dd3cd06ae4ef26bf8a24e574220f5ad088b3d9b9eb73da99802956" },
     { "chemin": ".agents/skills/commitologie-legere/SKILL.md", "sha256": "611613adf45fa633952674f4e6b793a1c005695b2693cdf273d01d50feead8a4" },
     { "chemin": ".agents/skills/creer-tache/SKILL.md", "sha256": "e5c0dc3e21e2b798b61794803d96c890d07a530c7eacbce554a68d011bec996a" },
     { "chemin": ".agents/skills/demarrer-tache/SKILL.md", "sha256": "d0fe767675644dac4e3af36b31595000548cf259d3c14e66899c565d4c9f772e" },
@@ -64,6 +64,6 @@
     { "chemin": "tools/commun/licences/Apache-2.0.txt", "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30" },
     { "chemin": "tools/commun/licences/androidx.datastore/datastore-preferences-external-protobuf.txt", "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d" },
     { "chemin": "tools/commun/tache.mjs", "sha256": "bf79d52f16ce12aa3eaad24b85ceba99b23e207c023e76465733ef962c2cd81a" },
-    { "chemin": "tools/commun/tokens-tache.mjs", "sha256": "84b9b45293b9d41c8064d7969fb5f0aa22b0ce21c06230b4916a258cadcfd4d3" }
+    { "chemin": "tools/commun/tokens-tache.mjs", "sha256": "4185bea48e228aab238c082c3dd844e3fbed7a9dc6feb239ba07aaecc4d54754" }
   ]
 }
