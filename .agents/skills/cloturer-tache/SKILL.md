@@ -28,6 +28,6 @@ Le projet les déclare dans `AGENTS.md` (ou, pour les autres commandes, dans `do
 
 - la vérification rapide et le contrôle complet (`## Commandes et contrôles` d'`AGENTS.md`) ;
 - la commande de construction pour la validation manuelle ;
-- un outil de workflow propre qui remplace l'étape 5 (par exemple `node tool/agent_workflow.mjs task finish`) ;
+- un outil de workflow propre qui remplace l'étape 5 (par exemple `node tools/agent_workflow.mjs task finish`) ;
 - une règle de version plus fine : choix de la composante, document de release, contrôle des notes de version ;
 - des revues avant le contrôle complet ou une purge d'artefacts après la fusion.

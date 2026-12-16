@@ -26,6 +26,6 @@ Rapport : identifiant, titre, statut, autorités modifiées, question retirée, 
 
 Le projet les déclare dans `AGENTS.md`, sans modifier ce skill :
 
-- un outil de workflow (par exemple `node tool/agent_workflow.mjs adr create`) ;
+- un outil de workflow (par exemple `node tools/agent_workflow.mjs adr create`) ;
 - un contrôle allégé pour un changement documentaire seul ;
 - des champs d'ADR propres au projet.

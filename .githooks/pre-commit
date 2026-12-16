@@ -32,11 +32,8 @@ step() {
 }
 
 # --- 1. Documentation checks, always -------------------------------------------------------------
-docs=""
-for dir in tools tool; do
-    if [ -f "$dir/commun/Test-Docs.ps1" ]; then docs="$dir/commun/Test-Docs.ps1"; break; fi
-done
-if [ -z "$docs" ]; then
+docs="tools/commun/Test-Docs.ps1"
+if [ ! -f "$docs" ]; then
     echo "pre-commit: tools/commun/Test-Docs.ps1 not found; run Sync-Commun.ps1 -Apply from _modele-projet" >&2
     exit 1
 fi
@@ -58,7 +55,7 @@ IFS='
 '
 for f in $staged; do
     case "$f" in
-        tools/commun/* | tool/commun/* | .githooks/*) continue ;;
+        tools/commun/* | .githooks/*) continue ;;
     esac
     case "$f" in
         *.py | pyproject.toml | */pyproject.toml | ruff.toml | */ruff.toml) touched="${touched}python " ;;

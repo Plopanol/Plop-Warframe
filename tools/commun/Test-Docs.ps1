@@ -82,7 +82,7 @@ function Test-Manifest([string]$root) {
     $decl = [regex]::Match($agents, '(?m)^<!--\s*commun\s*:\s*(.*?)\s*-->[ \t]*$')
     if (-not $decl.Success) { Add-Result $name 'non exécuté' @('AGENTS.md sans déclaration commun : projet sans commun'); return }
     $manifestPath = $null
-    foreach ($candidate in @((Join-Path $root 'tools\commun\commun.manifest.json'), (Join-Path $root 'tool\commun\commun.manifest.json'), (Join-Path $PSScriptRoot 'commun.manifest.json'))) {
+    foreach ($candidate in @((Join-Path $root 'tools\commun\commun.manifest.json'), (Join-Path $PSScriptRoot 'commun.manifest.json'))) {
         if ([IO.File]::Exists($candidate)) { $manifestPath = $candidate; break }
     }
     if (-not $manifestPath) { Add-Result $name 'échoué' @('manifeste absent : lancer Sync-Commun.ps1 -Apply depuis _modele-projet'); return }

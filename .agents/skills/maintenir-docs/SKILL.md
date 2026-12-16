@@ -34,6 +34,6 @@ Rapport : écarts corrigés, écarts laissés avec leur question ouverte, contr�
 
 Le projet les déclare dans `docs/06-CONVENTIONS.md` ou dans `AGENTS.md`, sans modifier ce skill :
 
-- des outils documentaires propres, lancés en plus de `Test-Docs.ps1` (par exemple `node tool/agent_workflow.mjs docs sync`) ;
+- des outils documentaires propres, lancés en plus de `Test-Docs.ps1` (par exemple `node tools/agent_workflow.mjs docs sync`) ;
 - des documents supplémentaires à tenir, comme un wiki et son index ou l'état des phases de la roadmap ;
 - des dossiers `archives/` hérités, laissés en place.

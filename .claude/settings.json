@@ -10,13 +10,9 @@
       "Bash(git ls-files:*)",
       "Bash(git rev-parse:*)",
       "Bash(pwsh -File tools/commun/Test-Docs.ps1 -Path .)",
-      "Bash(pwsh -File tool/commun/Test-Docs.ps1 -Path .)",
       "Bash(pwsh -File tools/commun/Test-Liens.ps1 -Path .)",
-      "Bash(pwsh -File tool/commun/Test-Liens.ps1 -Path .)",
       "Bash(node tools/commun/check_docs.mjs)",
-      "Bash(node tool/commun/check_docs.mjs)",
       "Bash(node tools/commun/check_roadmap.mjs)",
-      "Bash(node tool/commun/check_roadmap.mjs)",
       "PowerShell(git status:*)",
       "PowerShell(git diff:*)",
       "PowerShell(git log:*)",
@@ -25,32 +21,20 @@
       "PowerShell(git ls-files:*)",
       "PowerShell(git rev-parse:*)",
       "PowerShell(pwsh -File tools/commun/Test-Docs.ps1 -Path .)",
-      "PowerShell(pwsh -File tool/commun/Test-Docs.ps1 -Path .)",
       "PowerShell(pwsh -File tools/commun/Test-Liens.ps1 -Path .)",
-      "PowerShell(pwsh -File tool/commun/Test-Liens.ps1 -Path .)",
       "PowerShell(node tools/commun/check_docs.mjs)",
-      "PowerShell(node tool/commun/check_docs.mjs)",
       "PowerShell(node tools/commun/check_roadmap.mjs)",
-      "PowerShell(node tool/commun/check_roadmap.mjs)",
       "Bash(node tools/commun/tache.mjs status)",
       "Bash(node tools/commun/tache.mjs next)",
-      "Bash(node tool/commun/tache.mjs status)",
-      "Bash(node tool/commun/tache.mjs next)",
       "Bash(node ../_memoire/outils/index.mjs --cherche:*)",
       "PowerShell(node tools/commun/tache.mjs status)",
       "PowerShell(node tools/commun/tache.mjs next)",
-      "PowerShell(node tool/commun/tache.mjs status)",
-      "PowerShell(node tool/commun/tache.mjs next)",
       "PowerShell(node ../_memoire/outils/index.mjs --cherche:*)",
       "Bash(node tools/commun/tache.mjs verif)",
       "Bash(node tools/commun/tache.mjs verif --complet)",
       "Bash(node tools/commun/tache.mjs tokens:*)",
-      "Bash(node tool/commun/tache.mjs verif)",
-      "Bash(node tool/commun/tache.mjs verif --complet)",
       "PowerShell(node tools/commun/tache.mjs verif)",
-      "PowerShell(node tools/commun/tache.mjs verif --complet)",
-      "PowerShell(node tool/commun/tache.mjs verif)",
-      "PowerShell(node tool/commun/tache.mjs verif --complet)"
+      "PowerShell(node tools/commun/tache.mjs verif --complet)"
     ],
     "deny": [
       "Read(./.env)",
@@ -63,7 +47,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" && { node tools/commun/tache.mjs status 2>/dev/null || node tool/commun/tache.mjs status 2>/dev/null || true; }"
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && { node tools/commun/tache.mjs status 2>/dev/null || true; }"
           }
         ]
       }

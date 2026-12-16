@@ -38,6 +38,6 @@ Rapport : identifiant, statut, fichiers, contrôles réussis, échoués et non e
 Le projet les déclare dans `docs/bugs/WORKFLOW.md` ou dans `AGENTS.md`, sans modifier ce skill :
 
 - le cycle détaillé et les preuves exigées à chaque statut ;
-- un outil de workflow (par exemple `node tool/agent_workflow.mjs bug create`, `bug finish`, `bug close`) ;
+- un outil de workflow (par exemple `node tools/agent_workflow.mjs bug create`, `bug finish`, `bug close`) ;
 - la commande de construction utilisée pour la vérification ;
 - l'accord de l'utilisateur avant un test qui prend le focus du bureau.

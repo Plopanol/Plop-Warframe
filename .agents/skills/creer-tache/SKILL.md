@@ -5,7 +5,7 @@ description: Transforme un besoin discuté avec l'utilisateur en fiche TASK-XXX 
 
 # Créer une tâche
 
-L'utilisateur cadre et décide ; l'agent rédige et ne tranche rien à sa place. Les particularités sont dans `AGENTS.md`, qui prévaut sur ce skill. Les commandes `tache.mjs` se lancent depuis la racine du projet (`tool/commun/` si c'est le dossier d'outillage déclaré).
+L'utilisateur cadre et décide ; l'agent rédige et ne tranche rien à sa place. Les particularités sont dans `AGENTS.md`, qui prévaut sur ce skill. Les commandes `tache.mjs` se lancent depuis la racine du projet.
 
 1. Lire `docs/tasks/INDEX.md`, `docs/BACKLOG.md` et `docs/QUESTIONS.md` : si une fiche ou une idée couvre déjà le besoin, proposer de la compléter plutôt que d'en créer une, parce qu'un doublon disperse le suivi.
 2. Lire seulement les autorités que le besoin touche (route de `docs/PROJECT-MEMORY.md`), pour écrire des critères vrais et citer les bons documents.

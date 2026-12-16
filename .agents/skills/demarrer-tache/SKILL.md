@@ -5,7 +5,7 @@ description: Démarre une tâche TASK-XXX (ou la prochaine tâche planifiée) se
 
 # Démarrer une tâche
 
-Lire la vérification rapide et le contrôle complet dans `## Commandes et contrôles` d'`AGENTS.md`, et les particularités dans `AGENTS.md`, qui prévaut sur ce skill. Les commandes `tache.mjs` se lancent depuis la racine du projet (`tool/commun/` si c'est le dossier d'outillage déclaré).
+Lire la vérification rapide et le contrôle complet dans `## Commandes et contrôles` d'`AGENTS.md`, et les particularités dans `AGENTS.md`, qui prévaut sur ce skill. Les commandes `tache.mjs` se lancent depuis la racine du projet.
 
 0. Vérifier que la demande relève du niveau Lourd du tri du socle ou nomme une TASK ; une demande Micro ou Standard passe par `commitologie-legere`, parce que démarrer une tâche coûte plus que le petit travail lui-même.
 1. `node tools/commun/tache.mjs status`, sauf si sa sortie est déjà dans le contexte (hook de démarrage de Claude) : branche, changements non commités, branches `task/` et `bug/` non fusionnées, tâches actives, Prochaine tâche, questions ouvertes. Préserver les changements qui ne viennent pas de l'agent. S'il y a une branche non fusionnée, demander à l'utilisateur s'il faut la fusionner, la reprendre ou partir de la branche principale, et attendre sa réponse (une phrase de reprise qui nomme la branche vaut réponse).
@@ -26,7 +26,7 @@ Rapport : tâche, branche, lots prévus, contrôles annoncés, questions ouverte
 
 Le projet les déclare dans `## Règles propres au projet` d'`AGENTS.md`, sans modifier ce skill :
 
-- un outil de workflow propre (par exemple `node tool/agent_workflow.mjs preflight` puis `task start`) qui remplace les étapes 1 et 8 ;
+- un outil de workflow propre (par exemple `node tools/agent_workflow.mjs preflight` puis `task start`) qui remplace les étapes 1 et 8 ;
 - le dossier des outils s'il n'est pas `tools/` ;
 - des critères de découpage plus précis ;
 - une contrainte d'environnement, par exemple travailler dans le checkout principal plutôt que dans un worktree.
