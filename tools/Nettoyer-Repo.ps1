@@ -1,28 +1,28 @@
 <#
 .SYNOPSIS
-Inventorie target/ ; supprime uniquement avec -Execute. Préserve data/ et livrable/.
+Inventorie target/ et .tmp/ ; supprime uniquement avec -Execute. Préserve data/ et livrable/.
 #>
 [CmdletBinding()]
 param([switch]$Execute, [switch]$ConserverCacheRust)
 
 $ErrorActionPreference = 'Stop'
 
-function Get-SafeTarget {
-    $candidate = [IO.Path]::GetFullPath((Join-Path $script:repositoryRoot 'target'))
+function Get-SafeTarget([string]$Name) {
+    $candidate = [IO.Path]::GetFullPath((Join-Path $script:repositoryRoot $Name))
     $prefix = $script:repositoryRoot.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
     if (-not $candidate.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
         throw "Chemin hors dépôt refusé : $candidate"
     }
     if (-not (Test-Path -LiteralPath $candidate)) { return $null }
 
-    $tracked = @(& git -C $script:repositoryRoot ls-files --stage -- target)
+    $tracked = @(& git -C $script:repositoryRoot ls-files --stage -- $Name)
     if ($LASTEXITCODE -ne 0) { throw 'Échec de la lecture des fichiers suivis.' }
-    if ($tracked.Count -gt 0) { throw 'target/ contient des fichiers suivis ou un sous-module : refus.' }
-    & git -C $script:repositoryRoot check-ignore -q -- target/
-    if ($LASTEXITCODE -ne 0) { throw 'target/ doit être ignoré par Git : refus.' }
-    $unignored = @(& git -C $script:repositoryRoot ls-files --others --exclude-standard -- target)
+    if ($tracked.Count -gt 0) { throw "$Name/ contient des fichiers suivis ou un sous-module : refus." }
+    & git -C $script:repositoryRoot check-ignore -q -- "$Name/"
+    if ($LASTEXITCODE -ne 0) { throw "$Name/ doit être ignoré par Git : refus." }
+    $unignored = @(& git -C $script:repositoryRoot ls-files --others --exclude-standard -- $Name)
     if ($LASTEXITCODE -ne 0) { throw 'Échec de la lecture des fichiers non suivis.' }
-    if ($unignored.Count -gt 0) { throw 'target/ contient des fichiers non ignorés : refus.' }
+    if ($unignored.Count -gt 0) { throw "$Name/ contient des fichiers non ignorés : refus." }
 
     $pending = [Collections.Generic.Stack[IO.FileSystemInfo]]::new()
     $pending.Push((Get-Item -LiteralPath $candidate -Force))
@@ -45,7 +45,7 @@ function Get-SafeTarget {
                 $pending.Push($child)
             }
         } else {
-            if ($entry.FullName -eq $candidate) { throw 'target doit être un dossier : refus.' }
+            if ($entry.FullName -eq $candidate) { throw "$Name doit être un dossier : refus." }
             $bytes += $entry.Length
         }
     }
@@ -61,23 +61,30 @@ try {
         ((Get-Item -LiteralPath $script:repositoryRoot -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
         throw 'Le script doit être dans tools/ à la racine du dépôt, sans lien ni jonction.'
     }
+    # .tmp/ holds the temporary files of tests and agents; target/ is the Rust cache.
+    $names = @('.tmp')
     if ($ConserverCacheRust) {
         Write-Output "Conservé : $(Join-Path $script:repositoryRoot 'target') (cache Rust, debug et release)."
-        exit 0
-    }
-    $target = Get-SafeTarget
-    if ($null -eq $target) {
-        Write-Output 'Aucun target/ à nettoyer.'
-        exit 0
-    }
-    Write-Output ('Candidat : {0} — {1} octets ({2:N2} Gio).' -f $target.Path, $target.Bytes, ($target.Bytes / 1GB))
-    if ($Execute) {
-        # Repeat the complete guard immediately before the recursive deletion.
-        $verified = Get-SafeTarget
-        if ($null -eq $verified) { throw 'Le candidat a disparu depuis son inventaire.' }
-        Remove-Item -LiteralPath $verified.Path -Recurse -Force
-        Write-Output "Supprimé : $($verified.Path)."
     } else {
+        $names += 'target'
+    }
+    $found = 0
+    foreach ($name in $names) {
+        $target = Get-SafeTarget $name
+        if ($null -eq $target) { continue }
+        $found++
+        Write-Output ('Candidat : {0} — {1} octets ({2:N2} Gio).' -f $target.Path, $target.Bytes, ($target.Bytes / 1GB))
+        if ($Execute) {
+            # Repeat the complete guard immediately before the recursive deletion.
+            $verified = Get-SafeTarget $name
+            if ($null -eq $verified) { throw 'Le candidat a disparu depuis son inventaire.' }
+            Remove-Item -LiteralPath $verified.Path -Recurse -Force
+            Write-Output "Supprimé : $($verified.Path)."
+        }
+    }
+    if ($found -eq 0) {
+        Write-Output 'Aucun dossier à nettoyer.'
+    } elseif (-not $Execute) {
         Write-Output 'Inventaire uniquement ; utiliser -Execute pour supprimer.'
     }
     Write-Output 'Données, livrables et caches globaux conservés.'

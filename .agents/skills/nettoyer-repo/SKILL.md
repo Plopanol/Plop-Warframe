@@ -1,11 +1,11 @@
 ---
 name: nettoyer-repo
-description: Inventorie ou nettoie target/ de Plop-Warframe, avec conservation optionnelle du cache Rust. Préserve data/, livrable/ et les caches globaux.
+description: Inventorie ou nettoie target/ et .tmp/ de Plop-Warframe, avec conservation optionnelle du cache Rust. Préserve data/, livrable/ et les caches globaux.
 ---
 
 # Nettoyer le dépôt
 
-L'outil local est `tools/Nettoyer-Repo.ps1`. Sa cible unique est `target/`, y compris debug et release. Aucun log ni cache de données n'est inclus. `data/`, `livrable/` et les caches globaux sont toujours hors périmètre.
+L'outil local est `tools/Nettoyer-Repo.ps1`. Ses cibles sont `.tmp/` (fichiers temporaires des tests et des agents) et `target/`, y compris debug et release ; `-ConserverCacheRust` ne garde que `target/`. Aucun log ni cache de données n'est inclus. `data/`, `livrable/` et les caches globaux sont toujours hors périmètre.
 
 ## Utilisation et maintenance
 
