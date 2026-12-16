@@ -2,10 +2,10 @@
 
 Ce fichier fait foi pour tout le dépôt ; `CLAUDE.md` l'importe et n'ajoute rien.
 
-<!-- commun: socle v8 ; profil complet ; langages rust slint ; modules livrable stockage -->
+<!-- commun: socle v9 ; profil complet ; langages rust slint ; modules livrable stockage -->
 
-<!-- socle:debut v8 -->
-## Socle commun Plop (v8)
+<!-- socle:debut v9 -->
+## Socle commun Plop (v9)
 
 Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas le modifier dans un projet, parce que la synchronisation suivante l'écraserait. Une contradiction entre une règle du projet et le socle se tranche une fois, par l'utilisateur, jamais par l'agent : l'inscrire dans `docs/QUESTIONS.md`.
 
@@ -14,7 +14,7 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 - Ranger chaque contenu à son étage : `AGENTS.md` pour les invariants et les renvois, les skills (`.agents/skills/`) pour les procédures, `docs/` pour la connaissance, parce qu'une procédure placée dans `AGENTS.md` est relue à chaque session sans servir.
 - Tenir `AGENTS.md` sous 100 lignes hors blocs communs. Écrire une règle « faire X, parce que Y », sans historique ni mesure (datés, ils vont dans l'ADR ou le coffre) ; renvoyer à l'ADR plutôt que la recopier ; ne pas écrire en prose ce qu'un outil vérifie ; réserver l'emphase aux vrais interdits ; avant d'ajouter une règle, chercher laquelle retirer (relecture trimestrielle, skill `maintenir-docs`), parce que les règles s'accumulent sans se périmer seules.
 - Une section dont le titre finit par « (Codex uniquement) » ou « (Claude uniquement) » ne s'applique qu'à cet outil, parce que le même `AGENTS.md` sert aux deux.
-- La ligne sous le titre d'`AGENTS.md`, par exemple `<!-- commun: socle v8 ; profil complet ; langages rust slint ; modules livrable stockage -->`, déclare les blocs communs ; `Sync-Commun.ps1` les recopie avec `CLAUDE.md`, les skills, la configuration et les outils communs (`tools/commun/`). Ne modifier à la main ni un bloc balisé ni un fichier recopié, parce que la copie suivante l'écraserait. Le profil, `léger` ou `complet`, s'y déclare ; son module fixe ce qui distingue les deux.
+- La ligne sous le titre d'`AGENTS.md`, par exemple `<!-- commun: socle v9 ; profil complet ; langages rust slint ; modules livrable stockage -->`, déclare les blocs communs ; `Sync-Commun.ps1` les recopie avec `CLAUDE.md`, les skills, la configuration et les outils communs (`tools/commun/`). Ne modifier à la main ni un bloc balisé ni un fichier recopié, parce que la copie suivante l'écraserait. Le profil, `léger` ou `complet`, s'y déclare ; son module fixe ce qui distingue les deux.
 - `## Projet` contient `Version : <fichier>`, source unique de la version, et `Agent principal : Claude` ou `Codex`, parce qu'un projet suivi par un seul agent garde une mémoire et des habitudes cohérentes ; l'autre agent n'intervient qu'en relecture ou en secours, jamais en écriture sur la même tâche.
 
 ### Lecture et autorités
@@ -104,6 +104,7 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 - Fournir `tools/lancer-dev.ps1` adapté au projet pour construire et lancer son environnement de développement, parce qu’un point d’entrée commun permet son lancement depuis les outils.
 
 - Tous les projets sont sous Windows : scripts en PowerShell 7 (`pwsh`), outils documentaires communs en Node (`.mjs`), prérequis.
+- N'écrire aucun fichier dans `%TEMP%`, `%APPDATA%` ou `%LOCALAPPDATA%` (tests, fixtures, profils de navigateur, journaux, scripts et sorties ponctuels des agents, au lieu du scratchpad ou de `/tmp`) : utiliser `.tmp/` à la racine du dépôt, ignoré par le `.gitignore` commun, un sous-dossier par test supprimé en fin de test, parce que ce qui est écrit hors du dépôt n'est jamais nettoyé et s'accumule.
 - Ranger les outils du projet dans `tools/` ; les outils communs sont dans `tools/commun/`, appelés par ce chemin relatif, jamais par chemin absolu, parce que le hook pre-commit et le bac à sable de Codex doivent pouvoir les lancer.
 - `## Commandes et contrôles` d'`AGENTS.md` est la seule autorité de la vérification rapide (moins de 2 minutes, avant chaque commit) et du contrôle complet (une fois par tâche, avant fusion) ; `docs/06-CONVENTIONS.md` ne garde que les autres commandes. Un commit purement documentaire est dispensé de la vérification rapide ; le hook contrôle tout de même la documentation.
 
