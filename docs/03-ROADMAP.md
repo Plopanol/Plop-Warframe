@@ -46,6 +46,12 @@ Jalon : `--import` remplit la base depuis le wiki et une requête de test retrou
 
 Jalon : critères de succès de [01-PRODUIT](01-PRODUIT.md) vérifiés sous Windows et Linux.
 
+## Hors séquence - Migration de l'installation
+
+| Ordre | Livrable | Dépendances |
+|---|---|---|
+| [TASK-024](tasks/TASK-024-migrer-vers-une-installation-portable-commune.md) | Installation commune et migration préservant les données | Contrat commun d'installation |
+
 ## Prochaine tâche
 
-Aucune tâche planifiée.
+[TASK-024](tasks/TASK-024-migrer-vers-une-installation-portable-commune.md)
