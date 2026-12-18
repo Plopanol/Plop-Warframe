@@ -61,7 +61,8 @@ function Get-ProjectVersion {
     return $m.Groups['v'].Value
 }
 
-$work = Join-Path ([IO.Path]::GetTempPath()) ("livrable-" + [Guid]::NewGuid().ToString('N'))
+# Work under the repository .tmp/, never in %TEMP%, so that nothing outlives the run outside the repository.
+$work = Join-Path $root (Join-Path '.tmp' ("livrable-" + [Guid]::NewGuid().ToString('N')))
 try {
     $version = Get-ProjectVersion
     $name = "$Project-$version-$Target.$Extension"

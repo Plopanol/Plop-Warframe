@@ -20,6 +20,7 @@ function Invoke-Check {
 
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
+    Invoke-Check -Command pwsh -Arguments @('-NoProfile', '-File', 'tools/Test-Tmp.ps1')
     Invoke-Check -Command cargo -Arguments @('fmt', '--all', '--check')
     Invoke-Check -Command cargo -Arguments @('clippy', '--locked', '--all-targets', '--', '-D', 'warnings')
     Invoke-Check -Command cargo -Arguments @('test', '--locked')

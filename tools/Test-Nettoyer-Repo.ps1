@@ -5,7 +5,9 @@ Vérifie les garde-fous du nettoyage dans un dépôt temporaire isolé.
 [CmdletBinding()]
 param()
 $ErrorActionPreference = 'Stop'
-$fixture = Join-Path ([IO.Path]::GetTempPath()) ('plop-clean-test-' + [Guid]::NewGuid().ToString('N'))
+# The fixture lives in the repository .tmp/ (ignored by Git), never in %TEMP%.
+$tmpRoot = [IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $PSScriptRoot) '.tmp'))
+$fixture = Join-Path $tmpRoot ('plop-clean-test-' + [Guid]::NewGuid().ToString('N'))
 
 function Invoke-Cleanup([int]$Expected, [string[]]$Options = @()) {
     $output = & pwsh -NoProfile -File (Join-Path $fixture 'tools/Nettoyer-Repo.ps1') @Options 2>&1
@@ -71,8 +73,8 @@ try {
     exit 1
 } finally {
     $absolute = [IO.Path]::GetFullPath($fixture)
-    $tempPrefix = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
+    $tempPrefix = $tmpRoot.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
     if (-not $absolute.StartsWith($tempPrefix, [StringComparison]::OrdinalIgnoreCase) -or
-        [IO.Path]::GetFileName($absolute) -notlike 'plop-clean-test-*') { throw 'Nettoyage de fixture hors temporaire refusé.' }
+        [IO.Path]::GetFileName($absolute) -notlike 'plop-clean-test-*') { throw 'Nettoyage de fixture hors de .tmp/ refusé.' }
     if (Test-Path -LiteralPath $absolute) { Remove-Item -LiteralPath $absolute -Recurse -Force }
 }

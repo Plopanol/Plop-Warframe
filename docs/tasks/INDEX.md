@@ -8,9 +8,7 @@ Aucune.
 
 ## À faire
 
-| ID | Titre | Statut | Phase | Priorité |
-|---|---|---|---|---|
-| [TASK-024](TASK-024-migrer-vers-une-installation-portable-commune.md) | Migrer vers une installation portable commune | À faire | Hors séquence | Normale |
+Aucune.
 
 ## Reportées
 
@@ -22,6 +20,7 @@ Aucune.
 
 | ID | Titre | Statut | Phase | Priorité |
 |---|---|---|---|---|
+| [TASK-024](TASK-024-migrer-vers-une-installation-portable-commune.md) | Migrer vers une installation portable commune | Terminée | Hors séquence | Normale |
 | [TASK-023](TASK-023-recettes-et-personnage.md) | Recettes et profil personnage | Terminée | Phase 2 — Interface | Normale |
 | [TASK-022](TASK-022-nettoyage-repo.md) | Initialiser le nettoyage du dépôt | Terminée | Phase 2 — Interface | Normale |
 | [TASK-021](TASK-021-liens-items.md) | Liens dans les champs des items | Terminée | Phase 2 — Interface | Normale |

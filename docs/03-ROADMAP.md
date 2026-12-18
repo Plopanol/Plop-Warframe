@@ -54,4 +54,4 @@ Jalon : critères de succès de [01-PRODUIT](01-PRODUIT.md) vérifiés sous Wind
 
 ## Prochaine tâche
 
-[TASK-024](tasks/TASK-024-migrer-vers-une-installation-portable-commune.md)
+Aucune tâche planifiée.
