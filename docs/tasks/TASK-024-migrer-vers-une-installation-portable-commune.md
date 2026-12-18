@@ -1,12 +1,12 @@
 # TASK-024 - Migrer vers une installation portable commune
 
-- **Statut :** À faire
+- **Statut :** En cours
 - **Phase :** Hors séquence
 - **Priorité :** Normale
 - **Dépendances :** synchronisation du socle commun et vérification de son applicabilité.
 - **Modèle :** Fort
 - **XERJ :** oui
-- **Dernière mise à jour :** 2026-12-16
+- **Dernière mise à jour :** 2026-12-18
 - **Fichiers concernés :** stockage, livrable, installation, tests et documentation de distribution.
 - **Objectif :** rendre installation et mises à jour Windows compatibles avec la convention commune et migrer l'installation existante sans perte d'état ni rupture des raccourcis.
 - **Travail à réaliser :** inventorier les chemins et données, définir migration et retour arrière, adapter le code et l'emballage, tester sur une copie puis migrer l'installation existante. Préserver data/ et la base SQLite.
@@ -29,7 +29,7 @@ Pour une cible Windows compatible, utiliser le skill et l’outil synchronisés 
 
 | Lot | Contenu | Fichiers | Préconditions | Contrôles | Modèle/effort | État |
 |---|---|---|---|---|---|---|
-| 1 | Inventorier chemins, données et installation ; consigner applicabilité, retour arrière (sauvegarde de data/ dans .tmp/) | docs/tasks/TASK-024-migrer-vers-une-installation-portable-commune.md, docs/RELEASE.md | Socle synchronisé | Inventaire et plan relus ; `node tools/commun/Test-Docs.ps1` via le hook | Fort / élevé | À faire |
+| 1 | Inventorier chemins, données et installation ; consigner applicabilité, retour arrière (sauvegarde de data/ dans .tmp/) | docs/tasks/TASK-024-migrer-vers-une-installation-portable-commune.md, docs/RELEASE.md | Socle synchronisé | Inventaire et plan relus ; `node tools/commun/Test-Docs.ps1` via le hook | Fort / élevé | Fait |
 | 2 | Remplacer %TEMP% par .tmp/ dans tools/livrable.ps1 et tools/Test-Nettoyer-Repo.ps1 ; test de non-régression ; essais de Install-Application.ps1 sur copie dans .tmp/ (-WhatIf, neuve, mise à jour avec data/ préservée, échec provoqué et restauration) avec le zip 0.1.20 existant, sans générer de livrable | tools/livrable.ps1, tools/Test-Nettoyer-Repo.ps1, tests/ ou tools/ (test de non-régression), docs/RELEASE.md | Lot 1 | `node tools/commun/tache.mjs verif` ; essais isolés consignés | Fort / élevé | À faire |
 | 3 | Vérification seule de D:/Logiciels/Plop-Warframe : sauvegarde vérifiée de data/, -WhatIf, lancement et parcours essentiels validés par l'utilisateur ; aucune réinstallation ni génération de livrable | fiche TASK-024 (preuves) | Lot 2 ; demande explicite de l'utilisateur pour tout geste sur l'installation | Données intactes, lancement, parcours | Fort / élevé | À faire |
 
@@ -37,7 +37,7 @@ Plan validé le 2026-12-18 : lot 3 en simple vérification ; version 0.1.21 à l
 
 ## Journal des lots
 
-Aucun lot exécuté.
+- 2026-12-18, lot 1 (session principale, lot documentaire) : inventaire fait ; chemins de données déjà portables (`data/` à côté de l'exe ou `--data-dir`), aucun accès AppData, installation existante `D:/Logiciels/Plop-Warframe` (0.1.20) déjà au format commun, aucune migration. Écart : `tools/livrable.ps1:64` et `tools/Test-Nettoyer-Repo.ps1:8` utilisent `%TEMP%`. Section « Installation et mise à jour » ajoutée à `docs/RELEASE.md`.
 
 ## Validation et preuves
 

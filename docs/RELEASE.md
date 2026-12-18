@@ -19,3 +19,12 @@ Sur demande explicite seulement : `pwsh -File tools/livrable.ps1`. Le script con
 | Cible | Format | Contenu attendu |
 |---|---|---|
 | `x86_64-pc-windows-msvc` | zip | `plop-warframe.exe`, `.sha256`, `CHANGELOG.md`, `NOTICES.md` |
+
+## Installation et mise à jour
+
+Sur demande explicite seulement, par le skill `installer-application` : `pwsh -File tools/commun/Install-Application.ps1 -Livrable livrable/<zip> -Destination D:/Logiciels/Plop-Warframe`, toujours précédé d'un `-WhatIf`.
+
+- **Applicabilité :** le zip contient l'exécutable à la racine, sans dossier ni donnée ; le script convient tel quel. L'exécutable garde le nom `plop-warframe.exe`, donc les raccourcis restent valides.
+- **Données :** `data/` (base `plop-warframe.sqlite3`, dossier `cache/`) vit à côté de l'exécutable, ou à l'emplacement donné par `--data-dir`. Le livrable n'en contient pas et le script ne touche pas aux fichiers absents du paquet. Le code n'écrit ni dans `%APPDATA%` ni dans `%LOCALAPPDATA%` ; aucun raccourci n'est créé par l'application.
+- **Aucune migration de structure :** l'installation existante est déjà au format commun.
+- **Retour arrière :** avant toute installation réelle, copier `data/` et l'exécutable dans `.tmp/<sauvegarde>/`, comparer les empreintes, puis restaurer en cas d'échec. Application fermée, jamais arrêtée par l'agent.

@@ -4,13 +4,13 @@ Statuts : À cadrer, À faire, En cours, Bloquée, À valider, Terminée, Report
 
 ## Actives
 
-Aucune.
+| ID | Titre | Statut | Phase | Priorité |
+|---|---|---|---|---|
+| [TASK-024](TASK-024-migrer-vers-une-installation-portable-commune.md) | Migrer vers une installation portable commune | En cours | Hors séquence | Normale |
 
 ## À faire
 
-| ID | Titre | Statut | Phase | Priorité |
-|---|---|---|---|---|
-| [TASK-024](TASK-024-migrer-vers-une-installation-portable-commune.md) | Migrer vers une installation portable commune | À faire | Hors séquence | Normale |
+Aucune.
 
 ## Reportées
 
