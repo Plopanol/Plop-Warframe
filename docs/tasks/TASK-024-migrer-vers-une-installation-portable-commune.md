@@ -30,7 +30,7 @@ Pour une cible Windows compatible, utiliser le skill et l’outil synchronisés 
 | Lot | Contenu | Fichiers | Préconditions | Contrôles | Modèle/effort | État |
 |---|---|---|---|---|---|---|
 | 1 | Inventorier chemins, données et installation ; consigner applicabilité, retour arrière (sauvegarde de data/ dans .tmp/) | docs/tasks/TASK-024-migrer-vers-une-installation-portable-commune.md, docs/RELEASE.md | Socle synchronisé | Inventaire et plan relus ; `node tools/commun/Test-Docs.ps1` via le hook | Fort / élevé | Fait |
-| 2 | Remplacer %TEMP% par .tmp/ dans tools/livrable.ps1 et tools/Test-Nettoyer-Repo.ps1 ; test de non-régression ; essais de Install-Application.ps1 sur copie dans .tmp/ (-WhatIf, neuve, mise à jour avec data/ préservée, échec provoqué et restauration) avec le zip 0.1.20 existant, sans générer de livrable | tools/livrable.ps1, tools/Test-Nettoyer-Repo.ps1, tests/ ou tools/ (test de non-régression), docs/RELEASE.md | Lot 1 | `node tools/commun/tache.mjs verif` ; essais isolés consignés | Fort / élevé | À faire |
+| 2 | Remplacer %TEMP% par .tmp/ dans tools/livrable.ps1 et tools/Test-Nettoyer-Repo.ps1 ; test de non-régression ; essais de Install-Application.ps1 sur copie dans .tmp/ (-WhatIf, neuve, mise à jour avec data/ préservée, échec provoqué et restauration) avec le zip 0.1.20 existant, sans générer de livrable | tools/livrable.ps1, tools/Test-Nettoyer-Repo.ps1, tests/ ou tools/ (test de non-régression), docs/RELEASE.md | Lot 1 | `node tools/commun/tache.mjs verif` ; essais isolés consignés | Fort / élevé | Fait |
 | 3 | Vérification seule de D:/Logiciels/Plop-Warframe : sauvegarde vérifiée de data/, -WhatIf, lancement et parcours essentiels validés par l'utilisateur ; aucune réinstallation ni génération de livrable | fiche TASK-024 (preuves) | Lot 2 ; demande explicite de l'utilisateur pour tout geste sur l'installation | Données intactes, lancement, parcours | Fort / élevé | À faire |
 
 Plan validé le 2026-12-18 : lot 3 en simple vérification ; version 0.1.21 à la clôture.
@@ -38,6 +38,7 @@ Plan validé le 2026-12-18 : lot 3 en simple vérification ; version 0.1.21 à l
 ## Journal des lots
 
 - 2026-12-18, lot 1 (session principale, lot documentaire) : inventaire fait ; chemins de données déjà portables (`data/` à côté de l'exe ou `--data-dir`), aucun accès AppData, installation existante `D:/Logiciels/Plop-Warframe` (0.1.20) déjà au format commun, aucune migration. Écart : `tools/livrable.ps1:64` et `tools/Test-Nettoyer-Repo.ps1:8` utilisent `%TEMP%`. Section « Installation et mise à jour » ajoutée à `docs/RELEASE.md`.
+- 2026-12-18, lot 2 (lot-fort) : `%TEMP%` remplacé par `.tmp/` dans `tools/livrable.ps1` et `tools/Test-Nettoyer-Repo.ps1` ; `tools/Test-Tmp.ps1` (non-régression, branché dans `Test-Projet.ps1`) ; essais d'`Install-Application.ps1` sur copie du zip 0.1.20 : -WhatIf, neuve, mise à jour avec `data/` intacte, empreinte altérée refusée, collision dossier refusée. `verif` vert. À corriger dans le socle : `livrable.ps1` (section commune modifiée localement, `Sync-Commun` l'écrasera) et `Install-Xerj.ps1` (GetTempPath).
 
 ## Validation et preuves
 
