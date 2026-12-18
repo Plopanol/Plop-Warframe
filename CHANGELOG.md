@@ -2,6 +2,10 @@
 
 Format : une section `## vX.Y.Z` par version, la plus récente en tête.
 
+## v0.1.21
+
+- TASK-024 : Migrer vers une installation portable commune
+
 ## v0.1.20
 
 - Onglet « Personnage » : plafond de niveau des ennemis conservé localement, appliqué par chevauchement aux spots des recettes (TASK-023).

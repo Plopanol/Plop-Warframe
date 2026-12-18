@@ -1,6 +1,6 @@
 # TASK-024 - Migrer vers une installation portable commune
 
-- **Statut :** En cours
+- **Statut :** Terminée
 - **Phase :** Hors séquence
 - **Priorité :** Normale
 - **Dépendances :** synchronisation du socle commun et vérification de son applicabilité.
@@ -11,11 +11,11 @@
 - **Objectif :** rendre installation et mises à jour Windows compatibles avec la convention commune et migrer l'installation existante sans perte d'état ni rupture des raccourcis.
 - **Travail à réaliser :** inventorier les chemins et données, définir migration et retour arrière, adapter le code et l'emballage, tester sur une copie puis migrer l'installation existante. Préserver data/ et la base SQLite.
 - **Critères d'acceptation :**
-  - [ ] Inventaire des données, paramètres, caches, raccourcis et chemins configurés documenté ; les emplacements explicitement choisis restent utilisables.
-  - [ ] Livrable et empreinte SHA-256 compatibles avec la convention et l'outil commun ; simulation sans modification de l'installation.
-  - [ ] Installation neuve et mise à jour sur copie représentative préservent données, réglages et raccourcis ; restauration vérifiée après échec provoqué.
-  - [ ] Installation existante migrée après sauvegarde vérifiée ; lancement et parcours essentiels vérifiés, résultats consignés.
-  - [ ] Documentation, index et roadmap à jour ; contrôles prescrits par AGENTS.md exécutés et résultats consignés.
+  - [x] Inventaire des données, paramètres, caches, raccourcis et chemins configurés documenté ; les emplacements explicitement choisis restent utilisables.
+  - [x] Livrable et empreinte SHA-256 compatibles avec la convention et l'outil commun ; simulation sans modification de l'installation.
+  - [x] Installation neuve et mise à jour sur copie représentative préservent données, réglages et raccourcis ; restauration vérifiée après échec provoqué.
+  - [x] Installation existante migrée après sauvegarde vérifiée ; lancement et parcours essentiels vérifiés, résultats consignés.
+  - [x] Documentation, index et roadmap à jour ; contrôles prescrits par AGENTS.md exécutés et résultats consignés.
 - **Risques :** écrasement de données, chemins codés en dur, application ouverte, paquet incompatible ou raccourci cassé ; sauvegarde, simulation et vérification sur copie avant migration réelle.
 - **Tests prévus :** tests de stockage et migration, SHA-256, simulation, installation neuve et mise à jour sur copie, restauration et lancement Windows ; préciser les commandes pendant le cadrage.
 
@@ -43,7 +43,22 @@ Plan validé le 2026-12-18 : lot 3 en simple vérification ; version 0.1.21 à l
 
 ## Validation et preuves
 
-Non exécutée.
+- 2026-12-18 : contrôle complet réussi (`tache.mjs verif --complet`, 96 s) ; vérification rapide verte au lot 2 ; essais d'installation sur copie (neuve, mise à jour, `-WhatIf`, empreinte altérée, collision) réussis ; sauvegarde de `data/` vérifiée par empreintes ; `-WhatIf` sur l'installation réelle : 0 fichier à copier.
+- 2026-12-18 : lancement et données de `D:/Logiciels/Plop-Warframe` validés par l'utilisateur.
+- Livrable non généré et installation non modifiée (aucune demande). Restauration vérifiée par l'échec provoqué sur copie (destination inchangée).
+
+## Consommation de tokens
+
+Mesure du 2026-12-18, lue dans les transcripts disponibles pour la branche `task/024-…` (`node tools/commun/tache.mjs tokens 024 --ecrire`). Pour Claude, hors appels faits en dehors de la branche de la tâche. Les tokens relus du cache dominent et coûtent environ dix fois moins que les autres : comparer deux tâches par ce total n'a de sens qu'à taille et modèle comparables.
+
+**Total : 2,4 M tokens**, 35 relevés de consommation, 1 session(s) ; sortie du modèle 0,0 M, cache écrit 0,1 M, cache relu 2,3 M.
+
+| Poste | Relevés | Tokens | Part |
+|---|---|---|---|
+| Session principale (orchestration, clôture) | 18 | 1,6 M | 65 % |
+| Lot 2 (sous-agents) | 17 | 0,8 M | 35 % |
+
+Par modèle : Sonnet 1,6 M (65 %), Opus 0,8 M (35 %).
 
 ## Obstacles et reprise
 
