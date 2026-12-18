@@ -3,7 +3,7 @@
 - **Statut :** À faire
 - **Phase :** Hors séquence
 - **Priorité :** Normale
-- **Dépendances :** stabilisation de l'outil et de la convention d'installation communs.
+- **Dépendances :** synchronisation du socle commun et vérification de son applicabilité.
 - **Modèle :** Fort
 - **XERJ :** oui
 - **Dernière mise à jour :** 2026-12-16
@@ -19,13 +19,21 @@
 - **Risques :** écrasement de données, chemins codés en dur, application ouverte, paquet incompatible ou raccourci cassé ; sauvegarde, simulation et vérification sur copie avant migration réelle.
 - **Tests prévus :** tests de stockage et migration, SHA-256, simulation, installation neuve et mise à jour sur copie, restauration et lancement Windows ; préciser les commandes pendant le cadrage.
 
+## Référence au socle commun
+
+La [TASK-007 du socle](../../../_modele-projet/docs/tasks/TASK-007-stabiliser-l-installation-portable-commune.md) est terminée. Le contrat de référence est le [skill installer-application](../../../_modele-projet/skills/installer-application/SKILL.md), avec [Install-Application.ps1](../../../_modele-projet/outils/Install-Application.ps1). Depuis ../_modele-projet, contrôler la synchronisation avec `pwsh -File outils/Sync-Commun.ps1 -Name Plop-Warframe` ; appliquer avec -Apply après examen des écarts. Vérifier ensuite tools/commun/Install-Application.ps1 et .agents/skills/installer-application/SKILL.md dans ce projet. Une synchronisation peut concerner d’autres éléments communs : examiner ses effets et préserver les modifications existantes.
+
+Pour une cible Windows compatible, utiliser le skill et l’outil synchronisés avec PowerShell 7, un ZIP portable ou EXE autonome et son empreinte SHA-256 ; examiner -WhatIf avant toute installation. Le script ne migre pas automatiquement les données ni les structures incompatibles : inventorier les chemins, prévoir sauvegarde et retour arrière, et tester sur copie. Conserver les procédures propres aux autres plateformes ou formats. La génération d’un livrable et une installation réelle nécessitent chacune une demande explicite ; ne pas les déduire de la présente fiche.
+
 ## Exécution
 
-| Lot | Contenu | Préconditions | Contrôles | État |
-|---|---|---|---|---|
-| 1 | Inventorier stockage et installation ; définir migration et restauration | Contrat commun disponible | Inventaire et plan vérifiés | À faire |
-| 2 | Adapter livrable, stockage et tests | Lot 1 | Tests du projet et installation sur copie | À faire |
-| 3 | Migrer l'installation et documenter les preuves | Lot 2 ; sauvegarde vérifiée | Simulation, restauration, lancement et données | À faire |
+| Lot | Contenu | Fichiers | Préconditions | Contrôles | Modèle/effort | État |
+|---|---|---|---|---|---|---|
+| 1 | Inventorier chemins, données et installation ; consigner applicabilité, retour arrière (sauvegarde de data/ dans .tmp/) | docs/tasks/TASK-024-migrer-vers-une-installation-portable-commune.md, docs/RELEASE.md | Socle synchronisé | Inventaire et plan relus ; `node tools/commun/Test-Docs.ps1` via le hook | Fort / élevé | À faire |
+| 2 | Remplacer %TEMP% par .tmp/ dans tools/livrable.ps1 et tools/Test-Nettoyer-Repo.ps1 ; test de non-régression ; essais de Install-Application.ps1 sur copie dans .tmp/ (-WhatIf, neuve, mise à jour avec data/ préservée, échec provoqué et restauration) avec le zip 0.1.20 existant, sans générer de livrable | tools/livrable.ps1, tools/Test-Nettoyer-Repo.ps1, tests/ ou tools/ (test de non-régression), docs/RELEASE.md | Lot 1 | `node tools/commun/tache.mjs verif` ; essais isolés consignés | Fort / élevé | À faire |
+| 3 | Vérification seule de D:/Logiciels/Plop-Warframe : sauvegarde vérifiée de data/, -WhatIf, lancement et parcours essentiels validés par l'utilisateur ; aucune réinstallation ni génération de livrable | fiche TASK-024 (preuves) | Lot 2 ; demande explicite de l'utilisateur pour tout geste sur l'installation | Données intactes, lancement, parcours | Fort / élevé | À faire |
+
+Plan validé le 2026-12-18 : lot 3 en simple vérification ; version 0.1.21 à la clôture.
 
 ## Journal des lots
 
@@ -37,4 +45,4 @@ Non exécutée.
 
 ## Obstacles et reprise
 
-Stabiliser le contrat commun et préciser chemins et commandes de test propres au projet avant migration.
+Synchroniser le socle, préciser les chemins et commandes de test propres au projet, puis valider le plan avant migration.
