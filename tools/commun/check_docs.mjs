@@ -1,5 +1,5 @@
 // Checks that task, bug, ADR and question registers match their files, and that the next-task pointer
-// is valid. Run from the project root, no argument: node tools/commun/check_docs.mjs [--fix].
+// is valid, as is the AGENTS.md version line. Run from the project root, no argument: node tools/commun/check_docs.mjs [--fix].
 // Why a script: fiche status is the authority and the index copies it; drift is mechanical to detect and
 // to repair, so agents should not hand-edit index tables.
 // Exit codes: 0 consistent, 1 inconsistencies, 2 error. Node built-ins only (D-9).
@@ -377,6 +377,39 @@ export function checkNextTask(root, profile, tasks) {
   return errors;
 }
 
+// --- Version line ----------------------------------------------------------------------------------------
+// Socle « Organisation »: `## Projet` names the single version source, which Plop-Suivi reads from the first
+// code span of the line. « Version : aucune » plus a reason marks a project without a repository version.
+const VERSION_LINE = /(?:^|[\s;(])\*{0,2}Version\*{0,2}\s*:\*{0,2}\s*(.*)$/;
+
+export function checkAgentsVersion(text) {
+  const file = 'AGENTS.md';
+  const lines = text.split('\n');
+  const masked = maskLines(lines);
+  const start = lines.findIndex((line, i) => !masked[i] && /^## Projet\s*$/.test(line));
+  if (start < 0) return [file + ' : section « ## Projet » absente (ligne « Version : `<fichier>` » attendue)'];
+  let end = lines.findIndex((line, i) => i > start && !masked[i] && /^## /.test(line));
+  if (end < 0) end = lines.length;
+  const inside = lines.findIndex((line, i) => i > start && i < end && !masked[i] && VERSION_LINE.test(line));
+  if (inside < 0) {
+    const outside = lines.findIndex((line, i) => !masked[i] && (i < start || i >= end) && VERSION_LINE.test(line));
+    return [file + (outside < 0 ? '' : ':' + (outside + 1)) + ' : ligne « Version : `<fichier>` » ' + (outside < 0 ? 'absente de' : 'hors de') + ' « ## Projet » (ou « Version : aucune » suivi de la raison)'];
+  }
+  const where = file + ':' + (inside + 1) + ' : ligne Version';
+  const value = lines[inside].match(VERSION_LINE)[1].trim();
+  const span = value.match(/^`([^`]*)`/);
+  if (span) {
+    const target = span[1].trim();
+    if (!target) return [where + ' : code span vide'];
+    if (/^(?:[A-Za-z]:|[\\/]|~)/.test(target)) return [where + ' : chemin absolu « ' + target + ' » (chemin relatif à la racine attendu)'];
+    if (target.split(/[\\/]/).includes('..')) return [where + ' : chemin « ' + target + ' » hors du dépôt (« .. » interdit)'];
+    return [];
+  }
+  const none = value.match(/^aucune\b(.*)$/i);
+  if (none) return /[\p{L}\p{N}]/u.test(none[1]) ? [] : [where + ' : « aucune » sans raison (par exemple « Version : aucune — version propre à chaque module »)'];
+  return [where + ' : fichier attendu en code span (« Version : `VERSION` ») ou « aucune » suivi de la raison'];
+}
+
 // --- Fix -------------------------------------------------------------------------------------------------
 const sameList = (a, b) => a.length === b.length && a.every((value, i) => value === b[i]);
 const trimBlank = list => {
@@ -516,6 +549,7 @@ export function checkProject(root, profile) {
   }
   errors.push(...analyzeQuestions(root));
   errors.push(...checkNextTask(root, profile, tasks));
+  if (exists(root, 'AGENTS.md')) errors.push(...checkAgentsVersion(readText(root, 'AGENTS.md').text));
   return errors;
 }
 
@@ -553,7 +587,7 @@ function main(argv) {
     console.error(errors.length + ' écart(s) de documentation' + (fix ? ' après correction' : ' (check_docs.mjs --fix corrige les index)'));
     return 1;
   }
-  console.log('Documentation cohérente : index des tâches, anomalies, décisions et questions, prochaine tâche (profil ' + (profile === 'complet' ? 'complet' : 'léger') + (inferred ? ', déduit' : '') + ')');
+  console.log('Documentation cohérente : index des tâches, anomalies, décisions et questions, prochaine tâche, ligne Version (profil ' + (profile === 'complet' ? 'complet' : 'léger') + (inferred ? ', déduit' : '') + ')');
   return 0;
 }
 
