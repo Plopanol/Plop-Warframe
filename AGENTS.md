@@ -2,10 +2,10 @@
 
 Ce fichier fait foi pour tout le dépôt ; `CLAUDE.md` l'importe et n'ajoute rien.
 
-<!-- commun: socle v9 ; profil complet ; langages rust slint ; modules livrable stockage -->
+<!-- commun: socle v11 ; profil complet ; langages rust slint ; modules livrable stockage -->
 
-<!-- socle:debut v9 -->
-## Socle commun Plop (v9)
+<!-- socle:debut v11 -->
+## Socle commun Plop (v11)
 
 Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas le modifier dans un projet, parce que la synchronisation suivante l'écraserait. Une contradiction entre une règle du projet et le socle se tranche une fois, par l'utilisateur, jamais par l'agent : l'inscrire dans `docs/QUESTIONS.md`.
 
@@ -14,7 +14,7 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 - Ranger chaque contenu à son étage : `AGENTS.md` pour les invariants et les renvois, les skills (`.agents/skills/`) pour les procédures, `docs/` pour la connaissance, parce qu'une procédure placée dans `AGENTS.md` est relue à chaque session sans servir.
 - Tenir `AGENTS.md` sous 100 lignes hors blocs communs. Écrire une règle « faire X, parce que Y », sans historique ni mesure (datés, ils vont dans l'ADR ou le coffre) ; renvoyer à l'ADR plutôt que la recopier ; ne pas écrire en prose ce qu'un outil vérifie ; réserver l'emphase aux vrais interdits ; avant d'ajouter une règle, chercher laquelle retirer (relecture trimestrielle, skill `maintenir-docs`), parce que les règles s'accumulent sans se périmer seules.
 - Une section dont le titre finit par « (Codex uniquement) » ou « (Claude uniquement) » ne s'applique qu'à cet outil, parce que le même `AGENTS.md` sert aux deux.
-- La ligne sous le titre d'`AGENTS.md`, par exemple `<!-- commun: socle v9 ; profil complet ; langages rust slint ; modules livrable stockage -->`, déclare les blocs communs ; `Sync-Commun.ps1` les recopie avec `CLAUDE.md`, les skills, la configuration et les outils communs (`tools/commun/`). Ne modifier à la main ni un bloc balisé ni un fichier recopié, parce que la copie suivante l'écraserait. Le profil, `léger` ou `complet`, s'y déclare ; son module fixe ce qui distingue les deux.
+- La ligne sous le titre d'`AGENTS.md`, par exemple `<!-- commun: socle v11 ; profil complet ; langages rust slint ; modules livrable stockage -->`, déclare les blocs communs ; `Sync-Commun.ps1` les recopie avec `CLAUDE.md`, les skills, la configuration et les outils communs (`tools/commun/`). Ne modifier à la main ni un bloc balisé ni un fichier recopié, parce que la copie suivante l'écraserait. Le profil, `léger` ou `complet`, s'y déclare ; son module fixe ce qui distingue les deux.
 - `## Projet` contient `Version : <fichier>`, source unique de la version, et `Agent principal : Claude` ou `Codex`, parce qu'un projet suivi par un seul agent garde une mémoire et des habitudes cohérentes ; l'autre agent n'intervient qu'en relecture ou en secours, jamais en écriture sur la même tâche.
 
 ### Lecture et autorités
@@ -60,6 +60,7 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 - `À valider` signifie implémenté, en attente de la validation décrite dans la fiche. `Terminée` et `Clos` exigent tous les critères satisfaits et une preuve datée dans la fiche ; `Corrigé à vérifier` n'est jamais `Clos`. Un défaut conservé passe à `Clos` avec un lien vers son entrée de `docs/DETTE.md`.
 - Priorité d'une TASK : Haute, Normale, Basse. Modèle d'une TASK (ligne facultative) : Fort, Standard, Léger, niveaux de `orchestrer-tache`. Gravité d'un BUG : Bloquante, Majeure, Normale, Mineure.
 - Créer, démarrer, orchestrer et clôturer une tâche par les skills `creer-tache`, `demarrer-tache`, `orchestrer-tache` et `cloturer-tache`, qui confient identifiant, index, statuts, `Prochaine tâche`, version et `CHANGELOG.md` à `tools/commun/tache.mjs`, parce qu'une mise à jour à la main oublie un document dérivé. Aucun `JOURNAL.md` : la fiche et Git portent l'historique. À la clôture, consigner la consommation de la tâche par `node tools/commun/tache.mjs tokens <id> --ecrire` (total, session principale, lots et modèles si disponibles ; Claude et Codex selon les métadonnées disponibles, « non mesurée » sinon), parce qu'on ne règle pas le dimensionnement des lots sans connaître ce qu'ils coûtent.
+- Laisser `tache.mjs` écrire les marqueurs de suivi (`Niveau`, `Démarrée le`, `Clôturée le`, `Réouvertures`, `Passages à valider` des fiches, trailers `Niveau` et `Tokens-hors-tache` des commits légers, `.verif/historique.jsonl`), sans les écrire ni les compléter à la main : `start --niveau` selon le tri, `start --reouvrir` pour reprendre une tâche À valider ou Terminée, `leger --niveau Micro|Standard`, parce que les statistiques de suivi les lisent et qu'une valeur devinée les fausse. Formats : section « Marqueurs de suivi » du README de `_modele-projet`.
 
 ### Session de travail
 
@@ -69,7 +70,7 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 - Séparer contrôles réussis, échoués et non exécutés ; ne jamais déclarer terminé ce qui reste à valider.
 - Valider manuellement ce qui touche un écran ou un comportement visible : construire, puis demander le test à l'utilisateur en listant écrans, actions et résultats attendus, parce que les tests d'UI automatisés sont fragiles.
 - Déléguer à des sous-agents uniquement selon le skill `orchestrer-tache`, donc jamais en Micro ou Standard, parce qu'un sous-agent repart à froid et que son brief et son exploration coûtent plus qu'un petit travail.
-- Lancer une tâche dont la fiche porte `XERJ : oui` par `tools/commun/Xerj-Agent.ps1`, le tag étant posé par le skill `xerj`, parce qu'un MCP ne se charge pas en cours de session et que XERJ alourdit chaque tour s'il n'aide pas la tâche.
+- Lancer une tâche dont la fiche porte `XERJ : oui` par `tools/commun/Xerj-Agent.ps1`, le tag étant posé par le skill `xerj`, parce qu'un MCP ne se charge pas en cours de session et que XERJ alourdit chaque tour s'il n'aide pas la tâche ; dans une tâche orchestrée, seuls l'orchestrateur et l'agent `explorateur-xerj` appellent XERJ, avant les lots marqués `oui`.
 - Une demande ou une tâche par session, puis `/clear` (Claude) ou une nouvelle session (Codex), parce que chaque appel relit tout le contexte accumulé.
 - Lancer les contrôles par `node tools/commun/tache.mjs verif [--complet]`, qui journalise dans `.verif/` et n'affiche qu'un résumé ou la fin d'un échec, plutôt que la commande brute, parce qu'une sortie de build reste dans le contexte et se relit à chaque appel.
 

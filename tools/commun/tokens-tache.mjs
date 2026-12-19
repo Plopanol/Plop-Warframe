@@ -1,5 +1,6 @@
 // Tokens consommés par une tâche, lus dans les transcripts Claude Code et Codex.
-// Appelé par `tache.mjs tokens <id> [--ecrire]`. Node built-ins only.
+// Appelé par `tache.mjs tokens <id> [--ecrire]` et, pour la consommation hors branche de tâche, par `tache.mjs leger`
+// (trailers Tokens-hors-tache). Node built-ins only.
 //
 // Attribution : chaque message d'assistant porte la branche Git courante ; ceux de `task/NNN-…` sont à la tâche NNN.
 // Les sous-agents (<session>/subagents/*.jsonl) sont rattachés au lot lu dans leur description (« lot 3 … »).
@@ -61,7 +62,8 @@ export function codexUsage(usage) {
   return { input: Math.max(0, (usage.input_tokens ?? 0) - cached), created: 0, read: cached, output: usage.output_tokens ?? 0 };
 }
 
-function collectCodex(root, id, home, result) {
+// One delta per Codex token_count event of a session opened in the project; Codex only keeps the initial branch.
+function codexDeltas(root, home, onDelta) {
   const roots = [path.join(home, '.codex', 'sessions'), path.join(home, '.codex', 'archived_sessions')];
   const walk = dir => {
     if (!fs.existsSync(dir)) return;
@@ -71,9 +73,10 @@ function collectCodex(root, id, home, result) {
       if (!entry.isFile() || !entry.name.endsWith('.jsonl')) continue;
       let rows;
       try { rows = readJsonl(file); } catch { continue; }
-      const meta = rows.find(row => row.type === 'session_meta')?.payload;
-      if (!meta || path.resolve(meta.cwd ?? '') !== path.resolve(root) || branchTaskId(meta.git?.branch) !== id) continue;
-      let previous = null, model = 'Codex (modèle inconnu)', calls = 0;
+      const metaRow = rows.find(row => row.type === 'session_meta');
+      const meta = metaRow?.payload;
+      if (!meta || path.resolve(meta.cwd ?? '') !== path.resolve(root)) continue;
+      let previous = null, model = 'Codex (modèle inconnu)';
       for (const row of rows) {
         if (row.type === 'turn_context' && row.payload?.model) model = row.payload.model;
         if (row.type !== 'event_msg' || row.payload?.type !== 'token_count') continue;
@@ -85,22 +88,87 @@ function collectCodex(root, id, home, result) {
         previous = current;
         if (Object.values(delta).some(value => value < 0)) continue;
         if (!delta.input_tokens && !delta.output_tokens) continue;
-        const usage = codexUsage(delta);
-        const addCodex = bucket => { bucket.calls++; for (const key of ['input', 'created', 'read', 'output']) bucket[key] += usage[key]; };
-        addCodex(result.all);
-        const bucket = meta.parent_thread_id ? 'Sous-agents Codex (lot inconnu)' : null;
-        if (bucket) {
-          if (!result.lots.has(bucket)) result.lots.set(bucket, empty());
-          addCodex(result.lots.get(bucket));
-        } else addCodex(result.main);
-        if (!result.models.has(model)) result.models.set(model, empty());
-        addCodex(result.models.get(model));
-        calls++;
+        // Without a per-event timestamp, the session start stands for every event of the session.
+        onDelta({ meta, model, usage: codexUsage(delta), at: row.timestamp ?? metaRow.timestamp ?? meta.timestamp, file });
       }
-      if (calls) { result.found = true; result.codex = true; result.sessions.add(meta.id ?? file); }
     }
   };
   for (const dir of roots) walk(dir);
+}
+
+function addCodex(bucket, usage) {
+  bucket.calls++;
+  for (const key of ['input', 'created', 'read', 'output']) bucket[key] += usage[key];
+}
+
+function collectCodex(root, id, home, result) {
+  codexDeltas(root, home, ({ meta, model, usage, file }) => {
+    if (branchTaskId(meta.git?.branch) !== id) return;
+    addCodex(result.all, usage);
+    if (meta.parent_thread_id) {
+      const bucket = 'Sous-agents Codex (lot inconnu)';
+      if (!result.lots.has(bucket)) result.lots.set(bucket, empty());
+      addCodex(result.lots.get(bucket), usage);
+    } else addCodex(result.main, usage);
+    if (!result.models.has(model)) result.models.set(model, empty());
+    addCodex(result.models.get(model), usage);
+    result.found = true;
+    result.codex = true;
+    result.sessions.add(meta.id ?? file);
+  });
+}
+
+// Every transcript file of the project: main sessions and their sub-agents, with the lot read in the meta description.
+function claudeFiles(dir) {
+  const files = [];
+  for (const entry of fs.readdirSync(dir)) {
+    if (!entry.endsWith('.jsonl')) continue;
+    const session = entry.slice(0, -'.jsonl'.length);
+    files.push({ file: path.join(dir, entry), session, lot: null });
+    const subDir = path.join(dir, session, 'subagents');
+    if (!fs.existsSync(subDir)) continue;
+    for (const sub of fs.readdirSync(subDir).filter(name => name.endsWith('.jsonl'))) {
+      let lot = 'Hors lot';
+      try {
+        const meta = JSON.parse(fs.readFileSync(path.join(subDir, sub.replace(/\.jsonl$/, '.meta.json')), 'utf8'));
+        const match = String(meta.description ?? '').match(/lot\s*(\d+)/i);
+        if (match) lot = 'Lot ' + Number(match[1]);
+      } catch { /* sans méta : hors lot */ }
+      files.push({ file: path.join(subDir, sub), session, lot });
+    }
+  }
+  return files;
+}
+
+// Consumption outside task branches after `since` (date of the previous commit), recorded by `tache.mjs leger`
+// in the commit trailers. Calls made before that commit, or before a merge, belong to no light commit.
+export function collectOffTaskTokens(root, since, home = os.homedir()) {
+  const from = Date.parse(since);
+  const after = at => { const time = Date.parse(at ?? ''); return Number.isFinite(time) && (!Number.isFinite(from) || time > from); };
+  const dir = path.join(home, '.claude', 'projects', projectSlug(root));
+  const result = { all: empty(), sessions: new Set(), found: fs.existsSync(dir) };
+  codexDeltas(root, home, ({ meta, usage, at, file }) => {
+    result.found = true;
+    if (branchTaskId(meta.git?.branch) !== null || !after(at)) return;
+    addCodex(result.all, usage);
+    result.sessions.add(meta.id ?? file);
+  });
+  if (!fs.existsSync(dir)) return result;
+  for (const { file, session } of claudeFiles(dir)) {
+    for (const request of requests(file)) {
+      if (branchTaskId(request.branch) !== null || !after(request.at)) continue;
+      add(result.all, request.usage);
+      result.sessions.add(session);
+    }
+  }
+  return result;
+}
+
+// Git trailers of a light commit; « non mesuré » when no transcript folder exists at all.
+export function offTaskTrailers(data) {
+  if (!data.found) return ['Tokens-hors-tache: non mesuré'];
+  const b = data.all;
+  return ['Tokens-hors-tache: ' + total(b), 'Tokens-hors-tache-detail: appels=' + b.calls + '; entree=' + b.input + '; cache-ecrit=' + b.created + '; cache-relu=' + b.read + '; sortie=' + b.output];
 }
 
 export function collectTaskTokens(root, id, home = os.homedir()) {
@@ -122,22 +190,7 @@ export function collectTaskTokens(root, id, home = os.homedir()) {
       result.sessions.add(session);
     }
   };
-  for (const entry of fs.readdirSync(dir)) {
-    if (!entry.endsWith('.jsonl')) continue;
-    const session = entry.slice(0, -'.jsonl'.length);
-    take(path.join(dir, entry), session, null);
-    const subDir = path.join(dir, session, 'subagents');
-    if (!fs.existsSync(subDir)) continue;
-    for (const sub of fs.readdirSync(subDir).filter(name => name.endsWith('.jsonl'))) {
-      let lot = 'Hors lot';
-      try {
-        const meta = JSON.parse(fs.readFileSync(path.join(subDir, sub.replace(/\.jsonl$/, '.meta.json')), 'utf8'));
-        const match = String(meta.description ?? '').match(/lot\s*(\d+)/i);
-        if (match) lot = 'Lot ' + Number(match[1]);
-      } catch { /* sans méta : hors lot */ }
-      take(path.join(subDir, sub), session, lot);
-    }
-  }
+  for (const { file, session, lot } of claudeFiles(dir)) take(file, session, lot);
   return result;
 }
 

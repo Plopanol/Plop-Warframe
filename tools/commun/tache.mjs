@@ -5,19 +5,28 @@
 //   new "<titre>" [--etendue] [--a-cadrer] [--priorite Haute|Normale|Basse] [--modele Fort|Standard|Léger] [--xerj oui|non] [--dependances 3,5] [--phase "<texte>"]
 //                                                Crée la fiche depuis le gabarit du projet et met l'index à jour.
 //   xerj <id> oui|non [raison]                   Pose le tag XERJ de la fiche (oui : le lanceur charge XERJ pour cette tâche).
-//   start <id> [--sans-branche]                  Vérifie les préconditions, se place sur task/XXX-slug, passe En cours.
+//   start <id> [--sans-branche] [--niveau Micro|Standard|Lourd] [--reouvrir]
+//                                                Vérifie les préconditions, se place sur task/XXX-slug, passe En cours ;
+//                                                pose Niveau (Lourd par défaut) et Démarrée le ; --reouvrir reprend
+//                                                une tâche À valider ou Terminée et compte la réouverture.
 //   lot <id> <numéro-ou-nom> <état>              Met à jour la cellule « État » d'un lot de la fiche.
 //   next [--write]                               Calcule la Prochaine tâche ; --write l'écrit et la contrôle.
-//   finish <id> [--sans-version] [--a-valider]   Passe Terminée (ou À valider), met à jour index et Prochaine
-//                                                tâche, incrémente le correctif et complète CHANGELOG.md, où
-//                                                les entrées « Non publié » rejoignent la nouvelle version.
+//   finish <id> [--sans-version] [--a-valider]   Passe Terminée (Clôturée le) ou À valider (Passages à valider),
+//                                                met à jour index et Prochaine tâche, incrémente le correctif et
+//                                                complète CHANGELOG.md, où les entrées « Non publié » rejoignent
+//                                                la nouvelle version.
 //   tokens <id> [--ecrire]                       Tokens consommés par la tâche (total, session principale, lots, modèles),
 //                                                lus dans les transcripts Claude ; --ecrire les consigne dans la fiche.
 //   verif [--complet]                            Lance la vérification rapide (ou le contrôle complet) déclarée
-//                                                dans AGENTS.md ; sortie dans .verif/, une ligne affichée.
-//   leger "<type(portée): sujet>" [--fichiers a,b] [--changelog "<texte>"] [--sans-verif] [--livrable]
+//                                                dans AGENTS.md ; sortie dans .verif/, une ligne affichée, une ligne
+//                                                JSON ajoutée à .verif/historique.jsonl.
+//   leger "<type(portée): sujet>" --niveau Micro|Standard [--fichiers a,b] [--changelog "<texte>"] [--sans-verif] [--livrable]
 //                                                Commitologie légère en une commande : vérification rapide,
-//                                                entrée « Non publié » de CHANGELOG.md, commit, livrable.
+//                                                entrée « Non publié » de CHANGELOG.md, commit avec les trailers
+//                                                Niveau et Tokens-hors-tache, livrable.
+//
+// Tracking markers (fiche fields, light-commit trailers, verif history) are documented in the README of
+// _modele-projet, section « Marqueurs de suivi »: Plop-Suivi reads them, so their format is a contract.
 //
 // Exit codes: 0 conforme, 1 écart ou précondition non remplie, 2 erreur. Node built-ins only (D-9).
 // Writes are limited to the task fiche, docs/tasks/INDEX.md, the Prochaine tâche file, the version file,
@@ -32,7 +41,7 @@ import {
   LAYOUTS, NO_NEXT_TASK, checkNextTask, exists, field, fixRegister, loadFiches, maskLines, nextTaskLocation,
   normalizeStatus, parseRows, readProfile, readText, writeText,
 } from './check_docs.mjs';
-import { collectTaskTokens, renderSection, upsertSection } from './tokens-tache.mjs';
+import { branchTaskId, collectOffTaskTokens, collectTaskTokens, offTaskTrailers, renderSection, upsertSection } from './tokens-tache.mjs';
 
 const TASK = LAYOUTS.TASK;
 const INDEX = 'docs/tasks/INDEX.md';
@@ -40,6 +49,9 @@ const PRIORITIES = ['Haute', 'Normale', 'Basse'];
 const MODEL_LEVELS = ['Fort', 'Standard', 'Léger'];
 const XERJ_TAGS = ['oui', 'non'];
 const READY = ['En cours', 'À faire'];
+const REOPENABLE = ['À valider', 'Terminée'];
+const LEVELS = ['Micro', 'Standard', 'Lourd'];
+const LIGHT_LEVELS = ['Micro', 'Standard'];
 
 class Failure extends Error {
   constructor(message, code = 1) { super(message); this.code = code; }
@@ -48,7 +60,17 @@ class Failure extends Error {
 // --- Small helpers ---------------------------------------------------------------------------------------
 const pad = (value, size = 2) => String(value).padStart(size, '0');
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+// Local time to the minute: durations between start and close are read by Plop-Suivi.
+const now = () => { const d = new Date(); return today() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const label = id => 'TASK-' + id;
+const plain = value => value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const counter = (text, name) => { const value = parseInt(field(text, name) ?? '', 10); return Number.isFinite(value) ? value : 0; };
+
+function levelOption(value, allowed) {
+  const level = allowed.find(candidate => plain(candidate) === plain(String(value)));
+  if (!level) throw new Failure('niveau « ' + value + ' » : ' + allowed.join(', '), 2);
+  return level;
+}
 const splitCells = line => line.split(/(?<!\\)\|/);
 const headings = (lines, masked) => lines.flatMap((line, i) => !masked[i] && /^## /.test(line) ? [{ title: line.slice(3).trim(), i }] : []);
 const scriptPath = () => path.relative(process.cwd(), fileURLToPath(import.meta.url)).split(path.sep).join('/');
@@ -89,18 +111,28 @@ function setField(text, name, value, after = 'Statut') {
   const pattern = fieldPattern(name);
   if (pattern.test(text)) return text.replace(pattern, (match, head) => head + value);
   // A missing field is added after its neighbour with the same bullet style, so the metadata block stays together.
-  const anchor = fieldPattern(after);
-  const found = text.match(anchor);
-  if (!found) throw new Failure('champ « ' + after + ' » introuvable : impossible d’ajouter « ' + name + ' »', 2);
+  const anchors = [].concat(after);
+  const anchor = anchors.map(fieldPattern).find(candidate => candidate.test(text));
+  const found = anchor && text.match(anchor);
+  if (!found) throw new Failure('champ « ' + anchors.join(' » ou « ') + ' » introuvable : impossible d’ajouter « ' + name + ' »', 2);
   const bold = /\*\*/.test(found[1]);
   const line = (bold ? '- **' + name + ' :** ' : '- ' + name + ' : ') + value;
   return text.replace(anchor, match => match + '\n' + line);
 }
 
+// New tracking fields go after the last metadata line every fiche has, in a fixed order.
+const ANCHORS = {
+  Niveau: ['XERJ', 'Modèle', 'Dernière mise à jour', 'Statut'],
+  'Démarrée le': ['Niveau', 'Dernière mise à jour', 'Statut'],
+  'Clôturée le': ['Démarrée le', 'Niveau', 'Dernière mise à jour', 'Statut'],
+  Réouvertures: ['Clôturée le', 'Démarrée le', 'Dernière mise à jour', 'Statut'],
+  'Passages à valider': ['Réouvertures', 'Clôturée le', 'Démarrée le', 'Dernière mise à jour', 'Statut'],
+};
+
 function updateFiche(root, task, changes) {
   const file = readText(root, task.file);
   let text = file.text;
-  for (const [name, value] of Object.entries(changes)) text = setField(text, name, value);
+  for (const [name, value] of Object.entries(changes)) text = setField(text, name, value, ANCHORS[name] ?? 'Statut');
   if (text !== file.text) writeText(root, task.file, file, text);
 }
 
@@ -391,6 +423,13 @@ export function checkCommand(agentsText, complet) {
   return line?.match(/`([^`]+)`/)?.[1] ?? null;
 }
 
+// One JSON line per check, kept beside the logs: duration and failures of verif are read by Plop-Suivi.
+function recordCheck(root, entry) {
+  const branch = isRepository(root) ? git(root, ['branch', '--show-current']).out : '';
+  const line = { date: new Date().toISOString(), ...entry, branche: branch || null, tache: branchTaskId(branch) };
+  fs.appendFileSync(path.join(root, LOG_DIR, 'historique.jsonl'), JSON.stringify(line) + '\n');
+}
+
 function runLogged(root, command, logName) {
   fs.mkdirSync(path.join(root, LOG_DIR), { recursive: true });
   // Self-ignoring folder, so no project .gitignore has to know about it.
@@ -406,11 +445,12 @@ function runLogged(root, command, logName) {
   };
 }
 
-function quickCheck(root, complet = false) {
+function quickCheck(root, complet = false, origin = 'verif') {
   const name = complet ? 'Contrôle complet' : 'Vérification rapide';
   const command = exists(root, 'AGENTS.md') ? checkCommand(readText(root, 'AGENTS.md').text, complet) : null;
   if (!command) return { ok: null, lines: [name + ' : non déclarée (commande entre backticks dans « ## Commandes et contrôles » d’AGENTS.md), non exécutée'] };
   const run = runLogged(root, command, complet ? 'complet.log' : 'rapide.log');
+  recordCheck(root, { controle: complet ? 'complet' : 'rapide', ok: run.ok, code: run.code, secondes: run.seconds, origine: origin });
   if (run.ok) return { ok: true, lines: [name + ' réussie (' + run.seconds + ' s) ; journal ' + run.log] };
   return { ok: false, lines: [name + ' ÉCHOUÉE (code ' + run.code + ', ' + run.seconds + ' s) ; journal complet ' + run.log + ' ; fin :', ...run.tail.map(value => '  ' + value)] };
 }
@@ -558,7 +598,10 @@ function cmdNew(root, profile, args) {
 function cmdStart(root, profile, args) {
   const id = parseId(args.positional[0]);
   let task = findTask(root, id);
-  if (!READY.includes(task.status)) throw new Failure(label(id) + ' au statut « ' + task.status + ' » : start attend À faire ou En cours');
+  const reopen = Boolean(args.reouvrir);
+  if (reopen && !REOPENABLE.includes(task.status)) throw new Failure(label(id) + ' au statut « ' + task.status + ' » : --reouvrir attend À valider ou Terminée');
+  if (!reopen && !READY.includes(task.status)) throw new Failure(label(id) + ' au statut « ' + task.status + ' » : start attend À faire ou En cours' + (REOPENABLE.includes(task.status) ? ' (--reouvrir pour la reprendre)' : ''));
+  const level = args.niveau === undefined ? null : levelOption(args.niveau, LEVELS);
   const byId = new Map(loadTasks(root).map(candidate => [candidate.id, candidate]));
   const blocking = dependenciesOf(task).filter(dep => byId.get(dep)?.status !== 'Terminée');
   if (blocking.length > 0) throw new Failure(label(id) + ' : dépendance(s) non terminée(s) : ' + blocking.map(dep => label(dep) + ' (' + (byId.get(dep)?.status ?? 'fiche absente') + ')').join(', '));
@@ -590,11 +633,16 @@ function cmdStart(root, profile, args) {
     // The fiche may differ on the task branch: read it again there.
     task = findTask(root, id);
   }
-  updateFiche(root, task, { Statut: 'En cours', 'Dernière mise à jour': today() });
+  // Markers are never guessed back: an existing start date stays, an existing level stays unless --niveau says otherwise.
+  const changes = { Statut: 'En cours', 'Dernière mise à jour': today() };
+  if (level || field(task.text, 'Niveau') === undefined) changes.Niveau = level ?? 'Lourd';
+  if (field(task.text, 'Démarrée le') === undefined) changes['Démarrée le'] = now();
+  if (reopen) changes.Réouvertures = String(counter(task.text, 'Réouvertures') + 1);
+  updateFiche(root, task, changes);
   regenerateIndex(root, profile);
   task = findTask(root, id);
 
-  const out = ['Fiche : ' + task.file + ' — ' + (task.title ?? ''), 'Statut : En cours ; priorité ' + priorityOf(task), 'Branche : ' + branchNote];
+  const out = ['Fiche : ' + task.file + ' — ' + (task.title ?? ''), 'Statut : En cours' + (reopen ? ' (réouverture ' + field(task.text, 'Réouvertures') + ')' : '') + ' ; priorité ' + priorityOf(task) + ' ; niveau ' + normalizeStatus(field(task.text, 'Niveau') ?? ''), 'Branche : ' + branchNote];
   const table = lotTable(task.text);
   if (table) out.push('Lots :', ...table.lines.slice(table.header, table.end));
   else out.push('Lots : aucun tableau (une session)');
@@ -659,7 +707,10 @@ function cmdFinish(root, profile, args) {
     bump = { file, source, ...bumpVersion(file, source.text) };
   }
 
-  updateFiche(root, task, { Statut: toValidate ? 'À valider' : 'Terminée', 'Dernière mise à jour': date });
+  const changes = { Statut: toValidate ? 'À valider' : 'Terminée', 'Dernière mise à jour': date };
+  if (toValidate) changes['Passages à valider'] = String(counter(task.text, 'Passages à valider') + 1);
+  else changes['Clôturée le'] = now();
+  updateFiche(root, task, changes);
   regenerateIndex(root, profile);
   const { next, rel, errors } = writeNext(root, profile);
   const out = [label(id) + ' → ' + (toValidate ? 'À valider' : 'Terminée') + ' (' + task.file + ')'];
@@ -715,6 +766,9 @@ function cmdLeger(root, profile, args) {
   const message = args.positional[0] ?? '';
   const parts = message.match(/^([a-z]+)(\([^)]+\))?!?: (\S.*)$/);
   if (!parts) throw new Failure('message attendu au format Conventional Commits : « type(portée): sujet »', 2);
+  // Required: only the agent's triage knows the level, and a default would bias the statistics.
+  if (args.niveau === undefined) throw new Failure('--niveau Micro|Standard requis (tri du socle) ; un travail Lourd passe par une tâche', 2);
+  const level = levelOption(args.niveau, LIGHT_LEVELS);
   if (!isRepository(root)) throw new Failure('pas un dépôt Git', 2);
   if (args.fichiers) {
     const files = args.fichiers.split(',').map(value => value.trim()).filter(Boolean);
@@ -731,7 +785,7 @@ function cmdLeger(root, profile, args) {
   const docsOnly = staged.every(file => file.endsWith('.md') || file.startsWith('docs/'));
   if (args['sans-verif'] || docsOnly) out.push('Vérification rapide : non exécutée (' + (docsOnly ? 'changement documentaire' : '--sans-verif') + ')');
   else {
-    const check = quickCheck(root);
+    const check = quickCheck(root, false, 'leger');
     out.push(...check.lines);
     if (check.ok === false) {
       out.push('Rien n’est commité ; les fichiers restent indexés.');
@@ -756,14 +810,17 @@ function cmdLeger(root, profile, args) {
     out.push('CHANGELOG.md : « Non publié » ' + line);
   } else out.push('CHANGELOG.md : inchangé (type ' + type + ')');
 
-  const commit = spawnSync('git', ['commit', '-q', '-m', message], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  // Off-task consumption since the previous commit, whatever it was: earlier calls belong to it or to no light commit.
+  const head = git(root, ['log', '-1', '--format=%cI']);
+  const trailers = ['Niveau: ' + level, ...offTaskTrailers(collectOffTaskTokens(root, head.ok ? head.out : undefined))];
+  const commit = spawnSync('git', ['commit', '-q', '-m', message, ...trailers.flatMap(value => ['--trailer', value])], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (commit.status !== 0) {
     const tail = ((commit.stdout ?? '') + (commit.stderr ?? '')).replace(/\r\n/g, '\n').trimEnd().split('\n').slice(-TAIL);
     out.push('Commit REFUSÉ (hook ou Git) ; fichiers et CHANGELOG.md restent indexés ; fin :', ...tail.map(value => '  ' + value));
     console.log(out.join('\n'));
     return 1;
   }
-  out.push('Commit ' + git(root, ['rev-parse', '--short', 'HEAD']).out + ' : ' + message + ' (' + staged.length + ' fichier(s))');
+  out.push('Commit ' + git(root, ['rev-parse', '--short', 'HEAD']).out + ' : ' + message + ' (' + staged.length + ' fichier(s)) ; ' + trailers[0] + ', ' + trailers[1]);
 
   if (args.livrable) {
     if (!exists(root, 'tools/livrable.ps1')) out.push('Livrable : aucun tools/livrable.ps1, non construit');
@@ -785,14 +842,14 @@ function cmdLeger(root, profile, args) {
 const COMMANDS = {
   status: { run: cmdStatus, flags: [], values: [] },
   new: { run: cmdNew, flags: ['etendue', 'a-cadrer'], values: ['priorite', 'modele', 'xerj', 'dependances', 'phase'] },
-  start: { run: cmdStart, flags: ['sans-branche'], values: [], needsId: true },
+  start: { run: cmdStart, flags: ['sans-branche', 'reouvrir'], values: ['niveau'], needsId: true },
   lot: { run: cmdLot, flags: [], values: [], needsId: true },
   xerj: { run: cmdXerj, flags: [], values: [], needsId: true },
   next: { run: cmdNext, flags: ['write'], values: [] },
   finish: { run: cmdFinish, flags: ['sans-version', 'a-valider'], values: [], needsId: true },
   tokens: { run: cmdTokens, flags: ['ecrire'], values: [], needsId: true },
   verif: { run: cmdVerif, flags: ['complet'], values: [] },
-  leger: { run: cmdLeger, flags: ['sans-verif', 'livrable'], values: ['fichiers', 'changelog'] },
+  leger: { run: cmdLeger, flags: ['sans-verif', 'livrable'], values: ['fichiers', 'changelog', 'niveau'] },
 };
 
 function parseArgs(spec, argv) {
@@ -815,7 +872,7 @@ export function main(argv, root = process.cwd()) {
   const [command, ...rest] = argv;
   const spec = COMMANDS[command];
   if (!spec) {
-    console.error((command ? 'Commande inconnue : ' + command + '\n' : '') + 'Usage : node ' + scriptPath() + ' status | new "<titre>" | start <id> | lot <id> <lot> <état> | xerj <id> oui|non [raison] | next [--write] | finish <id> | tokens <id> [--ecrire] | verif [--complet] | leger "<type(portée): sujet>"  (depuis la racine du projet)');
+    console.error((command ? 'Commande inconnue : ' + command + '\n' : '') + 'Usage : node ' + scriptPath() + ' status | new "<titre>" | start <id> [--niveau N] [--reouvrir] | lot <id> <lot> <état> | xerj <id> oui|non [raison] | next [--write] | finish <id> | tokens <id> [--ecrire] | verif [--complet] | leger "<type(portée): sujet>" --niveau Micro|Standard  (depuis la racine du projet)');
     return 2;
   }
   try {

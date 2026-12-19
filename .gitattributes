@@ -1,4 +1,4 @@
-# commun:debut v9
+# commun:debut v11
 # LF in the repository and in the working tree: Git's LF to CRLF conversion changed bytes and broke hash comparisons.
 * text=auto eol=lf
 

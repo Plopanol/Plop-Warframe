@@ -27,7 +27,12 @@ if ((Test-Path -LiteralPath (Join-Path $dest 'xerj.exe')) -and -not $Force) {
     Write-Output "Déjà installé : $dest"
     exit 0
 }
-$tmp = Join-Path ([IO.Path]::GetTempPath()) ("xerj-install-" + [Guid]::NewGuid().ToString('N'))
+# Dossier de travail sous .tmp/ de la racine Git appelante (répertoire courant hors dépôt), jamais dans %TEMP%.
+$repo = (Get-Location).ProviderPath
+for ($part = $repo; $part; $part = [IO.Path]::GetDirectoryName($part)) {
+    if (Test-Path -LiteralPath (Join-Path $part '.git')) { $repo = $part; break }
+}
+$tmp = Join-Path (Join-Path $repo '.tmp') ("xerj-install-" + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 try {
     $zip = Join-Path $tmp "$name.zip"

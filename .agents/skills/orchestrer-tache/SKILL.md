@@ -22,6 +22,7 @@ La session principale orchestre : elle lit la fiche et les rapports, décide, ti
 | Standard | Fonction ou écran bien spécifié, tests à écrire, correctif localisé | `lot-standard` (sonnet, medium) | Terra |
 | Fort | Architecture, règle métier complexe, migration, concurrence, diagnostic ouvert | `lot-fort` (opus, high) | Sol |
 | Exploration | Zone inconnue à cartographier avant d'écrire un brief | `explorateur` (haiku, low, lecture seule) | Luna, lecture seule |
+| Repérage XERJ | Zone large d'un lot marqué `XERJ : oui`, au-delà d'un ou deux appels de l'orchestrateur | `explorateur-xerj` (haiku, low, lecture seule, outils XERJ ; session `Xerj-Agent.ps1` seulement) | Luna, lecture seule |
 
 La ligne `Modèle` d'une fiche TASK (Fort, Standard ou Léger) reprend ces niveaux ; `creer-tache` la renseigne.
 
@@ -47,7 +48,7 @@ Donner des faits (fichiers, fonctions, décisions), pas des zones à explorer, p
 
 ## Dérouler chaque lot
 
-1. `node tools/commun/tache.mjs lot <id> <lot> "En cours"`, puis lancer le sous-agent avec le brief.
+1. `node tools/commun/tache.mjs lot <id> <lot> "En cours"`. Lot marqué `oui` dans la colonne `XERJ` : faire soi-même le repérage avant le brief (un ou deux appels `xerj_search` ou `xerj_def`, règles du skill `xerj`) et en placer les fichiers et lignes dans le brief ; pour une zone large, lancer `explorateur-xerj`, une fois par zone. Les agents `lot-*` et `explorateur` n'ont pas les outils XERJ et leur brief ne parle pas de XERJ, parce que seule la session lancée par `Xerj-Agent.ps1` charge le serveur et que ses définitions alourdiraient chaque sous-agent (ADR-035). Puis lancer le sous-agent avec le brief.
 2. Juger sur le rapport : ne relire le diff ou relancer les contrôles que si le rapport est ambigu, incomplet ou contradictoire, parce que cette double vérification coûte autant que le lot.
 3. Si contrôles réussis et rapport net : vérification rapide si le rapport ne l'a pas passée, `tache.mjs lot <id> <lot> Fait`, quelques lignes dans `Journal des lots` (date, décisions, fichiers, commit), puis un commit Conventional Commits du lot dont le corps référence la TASK.
 4. S'arrêter et rendre la main à l'utilisateur sur : un contrôle qui échoue après une seconde tentative du sous-agent, une question ou une hypothèse structurante dans le rapport, une validation visuelle à demander, un lot qui sort de ses fichiers. Consigner la situation dans `Obstacles et reprise` et, pour un blocage, appliquer `capitaliser-lecon`.

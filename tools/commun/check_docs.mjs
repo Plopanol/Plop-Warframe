@@ -127,6 +127,22 @@ export function canonicalStatus(layout, value) {
 const MODEL_LEVELS = ['Fort', 'Standard', 'Léger'];
 
 // Fiches live in the folder or in any archives/ subfolder; XXX templates never match \d{3}.
+// Lots whose XERJ column (found by header name, optional) says oui.
+export function lotsWithXerj(text) {
+  const lines = text.split('\n');
+  const masked = maskLines(lines);
+  const header = lines.findIndex((line, i) => !masked[i] && /^\|\s*Lot\s*\|/.test(line));
+  if (header < 0) return [];
+  const column = lines[header].split(CELL_SPLIT).map(cell => cell.trim()).indexOf('XERJ');
+  if (column < 0) return [];
+  const lots = [];
+  for (let i = header + 2; i < lines.length && lines[i].startsWith('|'); i++) {
+    const cells = lines[i].split(CELL_SPLIT);
+    if (normalizeStatus(cells[column] ?? '').toLowerCase().startsWith('oui')) lots.push(normalizeStatus(cells[1] ?? ''));
+  }
+  return lots;
+}
+
 export function loadFiches(root, layout) {
   const pattern = new RegExp('^' + layout.prefix + '-(\\d{3})(?:-.*)?\\.md$');
   const fiches = [];
@@ -145,9 +161,15 @@ export function loadFiches(root, layout) {
       // Optional field: older fiches have none, but a present value must be a level of orchestrer-tache.
       const level = field(text, 'Modèle');
       if (level !== undefined && !MODEL_LEVELS.includes(normalizeStatus(level).split(' ')[0])) problems.push(file + ' : modèle « ' + normalizeStatus(level) + ' » non autorisé (Fort, Standard ou Léger)');
+      // Optional marker written by tache.mjs start: a hand-written value outside the triage levels would skew statistics.
+      const treatment = field(text, 'Niveau');
+      if (treatment !== undefined && !['Micro', 'Standard', 'Lourd'].includes(normalizeStatus(treatment))) problems.push(file + ' : niveau « ' + normalizeStatus(treatment) + ' » non autorisé (Micro, Standard ou Lourd)');
       // Optional tag read by Xerj-Agent.ps1: only the first word counts, the rest is the reason.
       const xerj = field(text, 'XERJ');
       if (xerj !== undefined && !['oui', 'non'].includes(normalizeStatus(xerj).split(' ')[0].toLowerCase())) problems.push(file + ' : XERJ « ' + normalizeStatus(xerj) + ' » non autorisé (oui ou non)');
+      // Xerj-Agent.ps1 reads only the fiche line: a lot marked oui needs XERJ loaded in the orchestration session.
+      const xerjLots = lotsWithXerj(text);
+      if (xerjLots.length > 0 && normalizeStatus(xerj ?? '').split(' ')[0].toLowerCase() !== 'oui') problems.push(file + ' : lot(s) ' + xerjLots.join(', ') + ' marqué(s) XERJ oui, ligne XERJ de la fiche différente de oui');
     }
     fiches.push(fiche);
   }

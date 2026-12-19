@@ -3,10 +3,19 @@
 # Before anything leaves the machine, runs Test-Publication.ps1 on the files and the whole history:
 # values of the local forbidden list (.publication-interdits.txt, never versioned), secrets, private
 # addresses and personal paths. Matches are reported without the value. Git's own bypass: --no-verify.
+# Then, if present, .githooks/pre-push.projet (the project's own checks, never written by Sync-Commun.ps1)
+# receives the same arguments and standard input as this hook.
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "pre-push: not inside a Git repository" >&2; exit 1; }
 cd "$root" || exit 1
 trap "" PIPE
+
+# Git gives the pushed refs on standard input; keep them for the project hook before anything can read them.
+project_hook=".githooks/pre-push.projet"
+refs=""
+if [ -f "$project_hook" ]; then
+    refs=$(cat)
+fi
 
 tool=""
 # The last candidate serves repositories without common tools, such as the ../_memoire vault.
@@ -43,5 +52,12 @@ if [ "$code" -ne 0 ]; then
     echo "pre-push: FAILED: Test-Publication (exit $code), push refused" >&2
     printf '%s\n' "$out" >&2
     exit 1
+fi
+
+if [ -f "$project_hook" ]; then
+    if ! { [ -z "$refs" ] || printf '%s\n' "$refs"; } | sh "$project_hook" "$@"; then
+        echo "pre-push: FAILED: $project_hook (project checks), push refused" >&2
+        exit 1
+    fi
 fi
 exit 0

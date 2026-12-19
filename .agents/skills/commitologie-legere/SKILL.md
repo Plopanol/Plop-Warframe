@@ -14,10 +14,10 @@ Pour une demande Micro ou Standard (tri du socle, section « Tâches et anomalie
 5. Une seule commande pour finir, avec les fichiers de la demande :
 
    ```
-   node tools/commun/tache.mjs leger "<type(portée): sujet>" --fichiers <f1>,<f2>
+   node tools/commun/tache.mjs leger "<type(portée): sujet>" --niveau Micro|Standard --fichiers <f1>,<f2>
    ```
 
-   Elle lance la vérification rapide d'`AGENTS.md` en silence (journal dans `.verif/`), ajoute le sujet sous `## Non publié` du `CHANGELOG.md` (sauf pour `docs`, `chore`, `test`, `ci`, `build` et `style`, ou avec le texte de `--changelog`) et commite les seuls fichiers nommés. Les modifications étrangères restent hors du commit.
+   Elle lance la vérification rapide d'`AGENTS.md` en silence (journal dans `.verif/`), ajoute le sujet sous `## Non publié` du `CHANGELOG.md` (sauf pour `docs`, `chore`, `test`, `ci`, `build` et `style`, ou avec le texte de `--changelog`) et commite les seuls fichiers nommés, avec les trailers `Niveau` et `Tokens-hors-tache` (consommation hors branche de tâche depuis le commit précédent). Les modifications étrangères restent hors du commit. `--niveau` reprend le niveau du tri de l'étape 2 ; il est obligatoire, parce que les statistiques de suivi le lisent et qu'un niveau deviné les fausse.
 6. Code 1 : lire la fin de journal affichée, corriger, relancer la même commande. Ne pas ouvrir le journal complet si la fin suffit, parce que chaque ligne relue se repaie à chaque appel suivant. Après un second échec, rendre compte.
 7. Livrable : ne pas le construire, parce que la construction est longue et que l'utilisateur la lance quand il en a besoin. Ne passer `--livrable` que si l'utilisateur le demande explicitement dans cette demande.
 8. Comportement visible : donner à l'utilisateur les écrans, actions et résultats attendus pour qu'il valide.
