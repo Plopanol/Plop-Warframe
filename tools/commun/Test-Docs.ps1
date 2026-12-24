@@ -111,6 +111,14 @@ function Test-Manifest([string]$root) {
             elseif ((Get-Sha $m.Value) -cne $f.sha256) { $problems.Add("$($f.chemin) (bloc commun modifié à la main)") }
         }
         elseif ((Get-Sha (Read-Lf $full)) -cne $f.sha256) { $problems.Add("$($f.chemin) (modifié à la main)") }
+        if ($f.chemin -ceq '.claude/settings.json') {
+            # Fusion avec .claude/settings.projet.json : le fichier du projet doit être celui de la dernière synchronisation.
+            $projetFile = Join-Path $root '.claude\settings.projet.json'
+            $fusion = if ($f.PSObject.Properties['fusion']) { [string]$f.fusion } else { $null }
+            if ($fusion -and -not [IO.File]::Exists($projetFile)) { $problems.Add('.claude/settings.projet.json (absent : relancer Sync-Commun.ps1)') }
+            elseif ($fusion -and (Get-Sha (Read-Lf $projetFile)) -cne $fusion) { $problems.Add('.claude/settings.projet.json (modifié depuis la synchronisation : relancer Sync-Commun.ps1)') }
+            elseif (-not $fusion -and [IO.File]::Exists($projetFile)) { $problems.Add('.claude/settings.projet.json (présent mais non fusionné : relancer Sync-Commun.ps1)') }
+        }
     }
     if ($problems.Count -eq 0) { Add-Result $name 'réussi' @() }
     else { Add-Result $name 'échoué' (@($problems) + 'Corriger dans _modele-projet puis relancer Sync-Commun.ps1, ou déclarer un écart dans AGENTS.md.') }

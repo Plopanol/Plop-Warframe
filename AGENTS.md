@@ -2,10 +2,10 @@
 
 Ce fichier fait foi pour tout le dépôt ; `CLAUDE.md` l'importe et n'ajoute rien.
 
-<!-- commun: socle v12 ; profil complet ; langages rust slint ; modules livrable stockage -->
+<!-- commun: socle v13 ; profil complet ; langages rust slint ; modules livrable stockage -->
 
-<!-- socle:debut v12 -->
-## Socle commun Plop (v12)
+<!-- socle:debut v13 -->
+## Socle commun Plop (v13)
 
 Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas le modifier dans un projet, parce que la synchronisation suivante l'écraserait. Une contradiction entre une règle du projet et le socle se tranche une fois, par l'utilisateur, jamais par l'agent : l'inscrire dans `docs/QUESTIONS.md`.
 
@@ -14,7 +14,7 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 - Ranger chaque contenu à son étage : `AGENTS.md` pour les invariants et les renvois, les skills (`.agents/skills/`) pour les procédures, `docs/` pour la connaissance, parce qu'une procédure placée dans `AGENTS.md` est relue à chaque session sans servir.
 - Tenir `AGENTS.md` sous 100 lignes hors blocs communs. Écrire une règle « faire X, parce que Y », sans historique ni mesure (datés, ils vont dans l'ADR ou le coffre) ; renvoyer à l'ADR plutôt que la recopier ; ne pas écrire en prose ce qu'un outil vérifie ; réserver l'emphase aux vrais interdits ; avant d'ajouter une règle, chercher laquelle retirer (relecture trimestrielle, skill `maintenir-docs`), parce que les règles s'accumulent sans se périmer seules.
 - Une section dont le titre finit par « (Codex uniquement) » ou « (Claude uniquement) » ne s'applique qu'à cet outil, parce que le même `AGENTS.md` sert aux deux.
-- La ligne sous le titre d'`AGENTS.md`, par exemple `<!-- commun: socle v12 ; profil complet ; langages rust slint ; modules livrable stockage -->`, déclare les blocs communs ; `Sync-Commun.ps1` les recopie avec `CLAUDE.md`, les skills, la configuration et les outils communs (`tools/commun/`). Ne modifier à la main ni un bloc balisé ni un fichier recopié, parce que la copie suivante l'écraserait. Le profil, `léger` ou `complet`, s'y déclare ; son module fixe ce qui distingue les deux.
+- La ligne sous le titre d'`AGENTS.md`, par exemple `<!-- commun: socle v13 ; profil complet ; langages rust slint ; modules livrable stockage -->`, déclare les blocs communs ; `Sync-Commun.ps1` les recopie avec `CLAUDE.md`, les skills, la configuration et les outils communs (`tools/commun/`). Ne modifier à la main ni un bloc balisé ni un fichier recopié, parce que la copie suivante l'écraserait. Le profil, `léger` ou `complet`, s'y déclare ; son module fixe ce qui distingue les deux.
 - `## Projet` contient `Version : <fichier>`, source unique de la version, chemin relatif en code span, ou `Version : aucune` suivi de la raison pour un projet sans version de dépôt, parce que les outils de suivi lisent la version dans ce fichier (contrôlé par `check_docs.mjs`) ; et `Agent principal : Claude` ou `Codex`, parce qu'un projet suivi par un seul agent garde une mémoire et des habitudes cohérentes ; l'autre agent n'intervient qu'en relecture ou en secours, jamais en écriture sur la même tâche.
 
 ### Lecture et autorités
@@ -34,7 +34,6 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 | Écarts assumés | `docs/DETTE.md` |
 | Idées hors périmètre | `docs/BACKLOG.md` |
 | Version | fichier du champ `Version :` de `## Projet` |
-| Leçons transverses | `../_memoire/INDEX.md` |
 | Documents historiques | `docs/archive/INDEX.md`, sur renvoi uniquement |
 
 ### Décisions, questions et dette
@@ -73,13 +72,6 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 - Lancer une tâche dont la fiche porte `XERJ : oui` par `tools/commun/Xerj-Agent.ps1`, le tag étant posé par le skill `xerj`, parce qu'un MCP ne se charge pas en cours de session et que XERJ alourdit chaque tour s'il n'aide pas la tâche ; dans une tâche orchestrée, seuls l'orchestrateur et l'agent `explorateur-xerj` appellent XERJ, avant les lots marqués `oui`.
 - Une demande ou une tâche par session, puis `/clear` (Claude) ou une nouvelle session (Codex), parce que chaque appel relit tout le contexte accumulé.
 - Lancer les contrôles par `node tools/commun/tache.mjs verif [--complet]`, qui journalise dans `.verif/` et n'affiche qu'un résumé ou la fin d'un échec, plutôt que la commande brute, parce qu'une sortie de build reste dans le contexte et se relit à chaque appel.
-
-### Mémoire commune (coffre)
-
-- Le coffre est le dépôt frère `../_memoire/`, consulté par ce chemin relatif depuis la racine du projet ; c'est la seule exception au principe « recopié, jamais importé ».
-- Avant un travail de toolchain, de build, de langage, de livrable ou d'outillage agent, chercher les fiches utiles (`node ../_memoire/outils/index.mjs --cherche <mots>`, sinon `../_memoire/INDEX.md`) et ne lire qu'elles, parce que leurs pièges y sont déjà résolus.
-- Consigner dans le coffre, par le skill `capitaliser-lecon`, un blocage qui empêche de poursuivre ou de valider, même non résolu, et toute leçon utile à un autre projet ; une leçon propre au projet reste dans le projet (ADR, DETTE, BUG, PROJECT-MEMORY).
-- Le coffre fait foi ; la mémoire automatique de Claude ne garde que des pointeurs, parce qu'elle échappe aux autres outils et aux autres projets.
 
 ### Git et version
 
