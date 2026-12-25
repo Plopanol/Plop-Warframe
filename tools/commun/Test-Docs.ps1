@@ -16,7 +16,7 @@ Mode projet (AGENTS.md présent) :
      sans node) ; séparé du 3 pour que l'écart de roadmap ne se mêle pas à celui des index.
 Mode coffre (INDEX.md sans AGENTS.md, par exemple ../_memoire) :
   liens de toutes les fiches, fiches absentes d'INDEX.md, frontmatter obligatoire (type, themes, projets,
-  statut, date, source, resume), doublons de titre.
+  statut, date, source, resume), doublons de titre. Le README.md de la racine est une notice, pas une fiche.
 
 Chaque contrôle est affiché réussi, échoué ou non exécuté. Code de sortie : 0 aucun échec, 1 au moins un
 échec, 2 erreur.
@@ -180,7 +180,7 @@ function Test-Coffre([string]$root) {
     Test-LiensMarkdown $root 'dossier'
 
     $all = @(Get-MarkdownFiles $root)
-    $fiches = @($all | Where-Object { $n = [IO.Path]::GetFileName($_); $n -ne 'INDEX.md' -and -not $n.StartsWith('_') })
+    $fiches = @($all | Where-Object { $n = [IO.Path]::GetFileName($_); $n -ne 'INDEX.md' -and -not $n.StartsWith('_') -and (Get-Relative $root $_) -ne 'README.md' })
     $parsed = @{}
     foreach ($f in $fiches) { $parsed[$f] = Get-Frontmatter (Read-Lf $f) }
 

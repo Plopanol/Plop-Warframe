@@ -41,9 +41,16 @@ function requests(file) {
   return [...byRequest.values()];
 }
 
-const empty = () => ({ calls: 0, input: 0, created: 0, read: 0, output: 0 });
+// `known` counts, per category, the calls whose record carries the field: a missing field is not a zero.
+const empty = () => ({ calls: 0, input: 0, created: 0, read: 0, output: 0, known: { input: 0, created: 0, read: 0, output: 0 } });
+const CLAUDE_FIELDS = { input: 'input_tokens', created: 'cache_creation_input_tokens', read: 'cache_read_input_tokens', output: 'output_tokens' };
+const CODEX_FIELDS = { input: 'input_tokens', created: 'cache_write_input_tokens', read: 'cached_input_tokens', output: 'output_tokens' };
+function markKnown(bucket, record, fields) {
+  for (const [key, field] of Object.entries(fields)) if (record[field] != null) bucket.known[key]++;
+}
 function add(bucket, usage) {
   bucket.calls++;
+  markKnown(bucket, usage, CLAUDE_FIELDS);
   bucket.input += usage.input_tokens ?? 0;
   bucket.created += usage.cache_creation_input_tokens ?? 0;
   bucket.read += usage.cache_read_input_tokens ?? 0;
@@ -56,10 +63,11 @@ export function branchTaskId(branch) {
   return match ? match[1].padStart(3, '0') : null;
 }
 
-// Codex compte les entrées en cache dans input_tokens : ne pas les additionner deux fois.
+// Codex compte le cache relu et le cache écrit, disjoints, dans input_tokens : ne pas les additionner deux fois.
 export function codexUsage(usage) {
   const cached = usage.cached_input_tokens ?? 0;
-  return { input: Math.max(0, (usage.input_tokens ?? 0) - cached), created: 0, read: cached, output: usage.output_tokens ?? 0 };
+  const written = usage.cache_write_input_tokens ?? 0;
+  return { input: Math.max(0, (usage.input_tokens ?? 0) - cached - written), created: written, read: cached, output: usage.output_tokens ?? 0 };
 }
 
 // One delta per Codex token_count event of a session opened in the project; Codex only keeps the initial branch.
@@ -84,34 +92,36 @@ function codexDeltas(root, home, onDelta) {
         if (!current) continue;
         const before = previous ?? {};
         const delta = {};
-        for (const key of ['input_tokens', 'cached_input_tokens', 'output_tokens']) delta[key] = (current[key] ?? 0) - (before[key] ?? 0);
+        for (const key of Object.values(CODEX_FIELDS)) if (current[key] != null) delta[key] = current[key] - (before[key] ?? 0);
         previous = current;
         if (Object.values(delta).some(value => value < 0)) continue;
         if (!delta.input_tokens && !delta.output_tokens) continue;
         // Without a per-event timestamp, the session start stands for every event of the session.
-        onDelta({ meta, model, usage: codexUsage(delta), at: row.timestamp ?? metaRow.timestamp ?? meta.timestamp, file });
+        onDelta({ meta, model, record: delta, at: row.timestamp ?? metaRow.timestamp ?? meta.timestamp, file });
       }
     }
   };
   for (const dir of roots) walk(dir);
 }
 
-function addCodex(bucket, usage) {
+function addCodex(bucket, record) {
+  const usage = codexUsage(record);
   bucket.calls++;
+  markKnown(bucket, record, CODEX_FIELDS);
   for (const key of ['input', 'created', 'read', 'output']) bucket[key] += usage[key];
 }
 
 function collectCodex(root, id, home, result) {
-  codexDeltas(root, home, ({ meta, model, usage, file }) => {
+  codexDeltas(root, home, ({ meta, model, record, file }) => {
     if (branchTaskId(meta.git?.branch) !== id) return;
-    addCodex(result.all, usage);
+    addCodex(result.all, record);
     if (meta.parent_thread_id) {
       const bucket = 'Sous-agents Codex (lot inconnu)';
       if (!result.lots.has(bucket)) result.lots.set(bucket, empty());
-      addCodex(result.lots.get(bucket), usage);
-    } else addCodex(result.main, usage);
+      addCodex(result.lots.get(bucket), record);
+    } else addCodex(result.main, record);
     if (!result.models.has(model)) result.models.set(model, empty());
-    addCodex(result.models.get(model), usage);
+    addCodex(result.models.get(model), record);
     result.found = true;
     result.codex = true;
     result.sessions.add(meta.id ?? file);
@@ -147,10 +157,10 @@ export function collectOffTaskTokens(root, since, home = os.homedir()) {
   const after = at => { const time = Date.parse(at ?? ''); return Number.isFinite(time) && (!Number.isFinite(from) || time > from); };
   const dir = path.join(home, '.claude', 'projects', projectSlug(root));
   const result = { all: empty(), sessions: new Set(), found: fs.existsSync(dir) };
-  codexDeltas(root, home, ({ meta, usage, at, file }) => {
+  codexDeltas(root, home, ({ meta, record, at, file }) => {
     result.found = true;
     if (branchTaskId(meta.git?.branch) !== null || !after(at)) return;
-    addCodex(result.all, usage);
+    addCodex(result.all, record);
     result.sessions.add(meta.id ?? file);
   });
   if (!fs.existsSync(dir)) return result;
@@ -195,6 +205,24 @@ export function collectTaskTokens(root, id, home = os.homedir()) {
 }
 
 const millions = value => (value / 1e6).toFixed(value >= 1e7 ? 0 : 1).replace('.', ',') + ' M';
+const exact = value => String(value).replace(/\B(?=(\d{3})+$)/g, '\u202f');
+const rounded = (bucket, key) => bucket.known[key] ? millions(bucket[key]) : 'indisponible';
+
+// Exact amount of a category: « indisponible » without any record, « partiel » when only some records carry the field.
+function exactAmount(bucket, key) {
+  const known = bucket.known[key];
+  if (!known) return 'indisponible';
+  return exact(bucket[key]) + (known < bucket.calls ? ' (partiel : ' + known + ' sur ' + bucket.calls + ' relevés)' : '');
+}
+
+function breakdown(data) {
+  const b = data.all;
+  const missing = ['input', 'read', 'created', 'output'].some(key => b.known[key] < b.calls);
+  return 'Répartition exacte des relevés disponibles : entrée hors cache ' + exactAmount(b, 'input') + ' ; cache relu ' + exactAmount(b, 'read')
+    + ' ; cache écrit ' + exactAmount(b, 'created') + ' ; sortie ' + exactAmount(b, 'output') + ' ; total exact ' + exact(total(b)) + ' tokens.'
+    + (missing ? ' Une donnée indisponible n’entre pas dans le total' + (data.codex ? ' ; un cache que Codex ne détaille pas reste compté dans l’entrée hors cache' : '') + '.' : '');
+}
+
 const natural = (a, b) => Number(a.replace(/\D/g, '') || 1e9) - Number(b.replace(/\D/g, '') || 1e9);
 
 export function renderSection(data, date) {
@@ -204,9 +232,11 @@ export function renderSection(data, date) {
     '## ' + SECTION,
     '',
     ...(data.codex ? ['Codex : sessions ouvertes dans le projet sur la branche de tâche, d’après les métadonnées initiales. Un changement de branche en cours de session ne peut pas être détecté ; les sessions ouvertes ailleurs sont exclues. Les sous-agents sont inclus lorsque leurs métadonnées correspondent, sans ventilation par lot. Les derniers appels peuvent manquer.', ''] : []),
-    'Mesure du ' + date + ', lue dans les transcripts disponibles pour la branche `task/' + data.id + '-…` (`node tools/commun/tache.mjs tokens ' + data.id + ' --ecrire`). Pour Claude, hors appels faits en dehors de la branche de la tâche. Les tokens relus du cache dominent et coûtent environ dix fois moins que les autres : comparer deux tâches par ce total n\'a de sens qu\'à taille et modèle comparables.',
+    'Mesure du ' + date + ', lue dans les transcripts disponibles pour la branche `task/' + data.id + '-…` (`node tools/commun/tache.mjs tokens ' + data.id + ' --ecrire`). Pour Claude, hors appels faits en dehors de la branche de la tâche. Le total n’est pas un coût : le poids de chaque catégorie dépend du modèle et de l’abonnement.',
     '',
-    '**Total : ' + millions(total(data.all)) + ' tokens**, ' + data.all.calls + ' relevés de consommation, ' + data.sessions.size + ' session(s) ; sortie du modèle ' + millions(data.all.output) + ', cache écrit ' + millions(data.all.created) + ', cache relu ' + millions(data.all.read) + '.',
+    '**Total : ' + millions(total(data.all)) + ' tokens**, ' + data.all.calls + ' relevés de consommation, ' + data.sessions.size + ' session(s) ; sortie du modèle ' + rounded(data.all, 'output') + ', cache écrit ' + rounded(data.all, 'created') + ', cache relu ' + rounded(data.all, 'read') + '.',
+    '',
+    breakdown(data),
     '',
     '| Poste | Relevés | Tokens | Part |',
     '|---|---|---|---|',

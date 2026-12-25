@@ -2,10 +2,10 @@
 
 Ce fichier fait foi pour tout le dépôt ; `CLAUDE.md` l'importe et n'ajoute rien.
 
-<!-- commun: socle v13 ; profil complet ; langages rust slint ; modules livrable stockage -->
+<!-- commun: socle v14 ; profil complet ; langages rust slint ; modules livrable stockage -->
 
-<!-- socle:debut v13 -->
-## Socle commun Plop (v13)
+<!-- socle:debut v14 -->
+## Socle commun Plop (v14)
 
 Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas le modifier dans un projet, parce que la synchronisation suivante l'écraserait. Une contradiction entre une règle du projet et le socle se tranche une fois, par l'utilisateur, jamais par l'agent : l'inscrire dans `docs/QUESTIONS.md`.
 
@@ -58,7 +58,7 @@ Bloc recopié à l'identique depuis `../_modele-projet/SOCLE-COMMUN.md` ; ne pas
 - La fiche fait foi pour le statut ; l'index l'affiche et liste en tête les statuts autorisés, que `check_docs.mjs` contrôle.
 - `À valider` signifie implémenté, en attente de la validation décrite dans la fiche. `Terminée` et `Clos` exigent tous les critères satisfaits et une preuve datée dans la fiche ; `Corrigé à vérifier` n'est jamais `Clos`. Un défaut conservé passe à `Clos` avec un lien vers son entrée de `docs/DETTE.md`.
 - Priorité d'une TASK : Haute, Normale, Basse. Modèle d'une TASK (ligne facultative) : Fort, Standard, Léger, niveaux de `orchestrer-tache`. Gravité d'un BUG : Bloquante, Majeure, Normale, Mineure.
-- Créer, démarrer, orchestrer et clôturer une tâche par les skills `creer-tache`, `demarrer-tache`, `orchestrer-tache` et `cloturer-tache`, qui confient identifiant, index, statuts, `Prochaine tâche`, version et `CHANGELOG.md` à `tools/commun/tache.mjs`, parce qu'une mise à jour à la main oublie un document dérivé. Aucun `JOURNAL.md` : la fiche et Git portent l'historique. À la clôture, consigner la consommation de la tâche par `node tools/commun/tache.mjs tokens <id> --ecrire` (total, session principale, lots et modèles si disponibles ; Claude et Codex selon les métadonnées disponibles, « non mesurée » sinon), parce qu'on ne règle pas le dimensionnement des lots sans connaître ce qu'ils coûtent.
+- Créer, démarrer, orchestrer et clôturer une tâche par les skills `creer-tache`, `demarrer-tache`, `orchestrer-tache` et `cloturer-tache`, qui confient identifiant, index, statuts, `Prochaine tâche`, version et `CHANGELOG.md` à `tools/commun/tache.mjs`, parce qu'une mise à jour à la main oublie un document dérivé. Aucun `JOURNAL.md` : la fiche et Git portent l'historique. À la clôture, consigner la consommation de la tâche par `node tools/commun/tache.mjs tokens <id> --ecrire` (entrée hors cache, cache relu, cache écrit et sortie en nombres exacts, « indisponible » si les relevés ne portent pas le champ ; total, session principale, lots et modèles si disponibles ; Claude et Codex selon les métadonnées disponibles, « non mesurée » sinon), sans présenter le total comme un coût, parce qu'on ne règle pas le dimensionnement des lots sans connaître ce qu'ils coûtent.
 - Laisser `tache.mjs` écrire les marqueurs de suivi (`Niveau`, `Démarrée le`, `Clôturée le`, `Réouvertures`, `Passages à valider` des fiches, trailers `Niveau` et `Tokens-hors-tache` des commits légers, `.verif/historique.jsonl`), sans les écrire ni les compléter à la main : `start --niveau` selon le tri, `start --reouvrir` pour reprendre une tâche À valider ou Terminée, `leger --niveau Micro|Standard`, parce que les statistiques de suivi les lisent et qu'une valeur devinée les fausse. Formats : section « Marqueurs de suivi » du README de `_modele-projet`.
 
 ### Session de travail
